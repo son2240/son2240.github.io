@@ -32,6 +32,7 @@
   }
   var lang = document.documentElement.lang === "en" ? "en" : "ko";
   var filter = "all";
+  var openMore = {}; // project index -> fold-out open, kept across re-renders
   // The site editor's preview adds <style id="__se_live">: there, folded parts stay open so every text can be click-edited.
   var EDITOR = !!document.getElementById("__se_live");
 
@@ -194,6 +195,7 @@
 
       if ((p.metrics || []).length) {
         var m = el("div", { class: "metrics", role: "group", "aria-label": UI[lang].result });
+        m.style.setProperty("--n", String(Math.min(p.metrics.length, 3)));
         p.metrics.forEach(function (x, j) {
           m.appendChild(item(el("div", { class: "metric" }, [bind(el("b"), x.value, P + "metrics." + j + ".value"),
             bind(el("span"), x.label, P + "metrics." + j + ".label")]), P + "metrics", j));
@@ -214,10 +216,12 @@
         dl.appendChild(el("dt", { text: UI[lang][row[0]] })); dl.appendChild(dd);
       });
       if (dl.childNodes.length) {
+        var dts = dl.querySelectorAll("dt").length;
         var more = el("details", { class: "more" });
-        if (EDITOR) more.open = true;
-        more.appendChild(el("summary", { text: UI[lang].more }));
+        if (EDITOR || openMore[i]) more.open = true;
+        more.appendChild(el("summary", { text: dts > 1 ? UI[lang].more : dl.querySelector("dt").textContent }));
         more.appendChild(dl);
+        more.addEventListener("toggle", (function (k, d) { return function () { openMore[k] = d.open; }; })(i, more));
         card.appendChild(more);
       }
       // a link without an address (e.g. just added in the editor) would only reload this page
@@ -270,7 +274,15 @@
 
   function renderContact() {
     var p = S.profile || {}, box = clear($("contact-cta"));
-    if (p.email) box.appendChild(link("mailto:" + p.email, p.email, "btn primary", "mail"));
+    if (p.email) {
+      var mail = link("mailto:" + p.email, "", "btn primary", "mail"), at = p.email.indexOf("@");
+      if (at > 0) {
+        mail.appendChild(document.createTextNode(p.email.slice(0, at + 1)));
+        mail.appendChild(document.createElement("wbr"));
+        mail.appendChild(document.createTextNode(p.email.slice(at + 1)));
+      } else mail.appendChild(document.createTextNode(p.email));
+      box.appendChild(mail);
+    }
     if (p.github) box.appendChild(link(p.github, UI[lang].github, "btn", "github"));
     if (p.linkedin) box.appendChild(link(p.linkedin, UI[lang].linkedin, "btn", "linkedin"));
     if (p.cv) box.appendChild(link(p.cv, UI[lang].cv, "btn", "file"));
@@ -282,7 +294,7 @@
     document.querySelectorAll("[data-i18n-aria]").forEach(function (n) { n.setAttribute("aria-label", UI[lang][n.getAttribute("data-i18n-aria")]); });
     var lb = $("lang-btn"), other = lang === "ko" ? "en" : "ko";
     lb.textContent = other.toUpperCase(); lb.lang = other; // its label is in the other language
-    lb.setAttribute("aria-label", UI[lang].lang_aria); lb.title = UI[lang].lang_aria;
+    lb.setAttribute("aria-label", other.toUpperCase() + ": " + UI[lang].lang_aria); lb.title = UI[lang].lang_aria;
     var tb = $("theme-btn"); tb.setAttribute("aria-label", UI[lang].theme_aria); tb.title = UI[lang].theme_aria;
     syncTheme();
   }
@@ -306,43 +318,79 @@
     var th = isDark() ? "light" : "dark";
     document.documentElement.dataset.theme = th; save("theme", th); syncTheme();
   });
-  // Both section lists (header on phones, side list on wide screens) mark the section being read.
+  // Both section lists (header on narrow screens, side list on wide ones) mark the section being read:
+  // the last visible section whose top has passed just below the header, or the last one at the page end.
   function setupScrollSpy() {
     var ids = ["about", "projects", "skills", "timeline", "contact"];
     var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"], .side-nav a[href^="#"]'));
-    var current = null, ticking = false;
-    function update() {
-      ticking = false;
-      var line = window.innerHeight * 0.35, active = null;
-      var visible = ids.map($).filter(function (s) { return s && !s.hidden; });
-      visible.forEach(function (s) { if (s.getBoundingClientRect().top <= line) active = s.id; });
-      // the last section can be too short to reach the line: mark it once the page is scrolled to the end
-      if (visible.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = visible[visible.length - 1].id;
-      if (active === current) return;
-      current = active;
+    var headerNav = document.querySelector(".site-header .nav");
+    var current = null, ticking = false, held = null, holdTimer = 0;
+    function mark(id) {
+      if (id === current) return;
+      current = id;
       links.forEach(function (a) {
-        if (active && a.getAttribute("href") === "#" + active) a.setAttribute("aria-current", "true");
+        if (id && a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
         else a.removeAttribute("aria-current");
       });
+      // narrow screens: scroll the header row sideways so the marked link is visible
+      var on = headerNav && headerNav.querySelector('[aria-current="true"]');
+      if (on && headerNav.scrollWidth > headerNav.clientWidth) {
+        var l = on.offsetLeft - 8, r = on.offsetLeft + on.offsetWidth + 8;
+        if (l < headerNav.scrollLeft) headerNav.scrollLeft = l;
+        else if (r > headerNav.scrollLeft + headerNav.clientWidth) headerNav.scrollLeft = r - headerNav.clientWidth;
+      }
+    }
+    function update() {
+      ticking = false;
+      var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
+      var line = pad + 24, active = null;
+      var visible = ids.map($).filter(function (s) { return s && !s.hidden; });
+      visible.forEach(function (s) { if (s.getBoundingClientRect().top <= line) active = s.id; });
+      if (visible.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = visible[visible.length - 1].id;
+      mark(active);
     }
     function later() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    window.addEventListener("scroll", later, { passive: true });
+    // a clicked link stays marked while the page scrolls to it (a short last section may never reach the line)
+    links.forEach(function (a) {
+      a.addEventListener("click", function () {
+        held = a.getAttribute("href").slice(1); mark(held);
+        clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = null; }, 1200);
+      });
+    });
+    window.addEventListener("scroll", function () {
+      if (held) { clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = null; }, 250); return; }
+      later();
+    }, { passive: true });
     window.addEventListener("resize", later);
     update();
   }
   // Wide screens pin the introduction; if it is taller than the window, let it scroll with the page instead.
   function fitHero() {
     var h = $("top");
-    h.classList.remove("unstick");
-    if (getComputedStyle(h).position === "sticky" && h.scrollHeight > h.clientHeight + 1) h.classList.add("unstick");
+    h.classList.remove("unstick"); // measure the intro at its natural height
+    var cs = getComputedStyle(h);
+    if (cs.position === "sticky" && h.offsetHeight > window.innerHeight - (parseFloat(cs.top) || 0)) h.classList.add("unstick");
   }
   window.addEventListener("resize", fitHero);
   $("lang-btn").addEventListener("click", fitHero);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
+  // text size or spacing changes (zoom, fonts, user styles, site-editor edits) change the intro's height without a
+  // resize event. Watch its parts, not the intro itself: .unstick changes the intro's own height, its parts stay the same.
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(fitHero);
+    Array.prototype.forEach.call($("top").children, function (c) { ro.observe(c); });
+  }
 
   // printing shows the folded problem/role text too
-  window.addEventListener("beforeprint", function () {
-    document.querySelectorAll("details.more").forEach(function (d) { d.open = true; });
+  var openedForPrint = [];
+  window.addEventListener("beforeprint", function () { // may fire twice before one afterprint: keep adding
+    Array.prototype.forEach.call(document.querySelectorAll("details.more"), function (d) {
+      if (!d.open) { d.open = true; openedForPrint.push(d); }
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    openedForPrint.forEach(function (d) { d.open = false; });
+    openedForPrint = [];
   });
 
   $("year").textContent = new Date().getFullYear();
