@@ -53,9 +53,10 @@
     </div>
   </header>
 
-  <main id="main">
-    <div class="wrap">
-      <div class="hero" id="top">
+  <!-- 넓은 화면: 왼쪽 소개는 고정, 오른쪽 본문만 스크롤. 좁은 화면: 위에서 아래로 한 줄 -->
+  <main id="main" class="layout wrap">
+    <div class="hero" id="top">
+      <div class="hero-main">
         <img class="avatar" id="avatar" alt="" hidden>
         <p class="eyebrow" id="eyebrow"></p>
         <h1 id="headline"></h1>
@@ -63,7 +64,16 @@
         <div class="cta" id="cta"></div>
         <div class="highlights" id="highlights"></div>
       </div>
+      <nav class="side-nav" aria-label="섹션" data-i18n-aria="nav_aria">
+        <a href="#about"><span class="ln" aria-hidden="true"></span><span data-i18n="nav_about">소개</span></a>
+        <a href="#projects"><span class="ln" aria-hidden="true"></span><span data-i18n="nav_projects">프로젝트</span></a>
+        <a href="#skills"><span class="ln" aria-hidden="true"></span><span data-i18n="nav_skills">기술</span></a>
+        <a href="#timeline"><span class="ln" aria-hidden="true"></span><span data-i18n="nav_timeline">이력</span></a>
+        <a href="#contact"><span class="ln" aria-hidden="true"></span><span data-i18n="nav_contact">연락</span></a>
+      </nav>
+    </div>
 
+    <div class="content">
       <section id="about" aria-labelledby="about-h">
         <h2 class="sec-title" id="about-h" data-i18n="nav_about">소개</h2>
         <div class="about-grid">
@@ -96,12 +106,10 @@
           <div class="cta" id="contact-cta"></div>
         </div>
       </section>
+
+      <footer class="site-footer">© <span id="year"></span> <span id="foot-name"></span> · <span data-i18n="footer">GitHub Pages로 호스팅</span></footer>
     </div>
   </main>
-
-  <footer>
-    <div class="wrap">© <span id="year"></span> <span id="foot-name"></span> · <span data-i18n="footer">GitHub Pages로 호스팅</span></div>
-  </footer>
 
   <noscript><p style="padding:20px">이 사이트는 JavaScript로 내용을 표시합니다. / Please enable JavaScript.</p></noscript>
   <script src="content.js"></script>

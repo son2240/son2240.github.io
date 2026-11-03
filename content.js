@@ -22,8 +22,8 @@ window.SITE = {
       "en": "KENTECH · AI for X researcher"
     },
     "headline": {
-      "ko": "AI for X — AI로 다른 분야의 문제를 풉니다.",
-      "en": "AI for X: using AI to solve problems in other fields."
+      "ko": "<strong>AI for X</strong> — AI로 다른 분야의 문제를 풉니다.",
+      "en": "<strong>AI for X</strong>: using AI to solve problems in other fields."
     },
     "lead": {
       "ko": "지금은 글을 그림으로 바꾸는 Diffusion 모델과, 그림을 보고 이해하는 VLM(비전-언어 모델)을 연구합니다. 가설과 판단 기준을 결과보다 먼저 정해 두고, 기대와 다른 결과도 그대로 보고합니다.",

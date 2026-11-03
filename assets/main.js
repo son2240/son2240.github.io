@@ -8,7 +8,7 @@
       projects_sub: "문제 · 내 역할 · 결과 중심으로 정리했습니다.",
       contact_text: "채용 · 연구 · 협업 제안은 이메일로 편하게 연락 주세요.",
       footer: "GitHub Pages로 호스팅", all: "전체",
-      problem: "문제", role: "내 역할", result: "결과", demo: "링크",
+      problem: "문제", role: "내 역할", result: "결과", demo: "링크", more: "문제와 내 역할",
       email: "이메일 보내기", github: "GitHub", cv: "이력서 (PDF)", linkedin: "LinkedIn",
       see_projects: "프로젝트 보기", lang_aria: "Switch to English", theme_aria: "다크 모드",
       nav_aria: "섹션", filters_aria: "분류"
@@ -19,7 +19,7 @@
       projects_sub: "Each project is framed by the problem, my role, and the outcome.",
       contact_text: "For hiring, research, or collaboration, feel free to reach out by email.",
       footer: "Hosted on GitHub Pages", all: "All",
-      problem: "Problem", role: "My role", result: "Outcome", demo: "Link",
+      problem: "Problem", role: "My role", result: "Outcome", demo: "Link", more: "Problem & my role",
       email: "Send email", github: "GitHub", cv: "Resume (PDF)", linkedin: "LinkedIn",
       see_projects: "See projects", lang_aria: "한국어로 보기", theme_aria: "Dark mode",
       nav_aria: "Sections", filters_aria: "Category"
@@ -32,6 +32,17 @@
   }
   var lang = document.documentElement.lang === "en" ? "en" : "ko";
   var filter = "all";
+  // The site editor's preview adds <style id="__se_live">: there, folded parts stay open so every text can be click-edited.
+  var EDITOR = !!document.getElementById("__se_live");
+
+  // Small button icons (Feather icons, MIT; GitHub mark from Octicons, MIT). Fixed strings, never content.
+  var ICONS = {
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+    github: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
+  };
 
   // Content value -> string: { ko, en } picks the page language (falling back to the other one),
   // plain strings and numbers (e.g. "num": 56) are shown as they are.
@@ -93,10 +104,17 @@
   function item(n, list, i) { n.setAttribute("data-se-list", list); n.setAttribute("data-se-index", String(i)); return n; }
   function $(id) { return document.getElementById(id); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
-  function show(id, on) { $(id).hidden = !on; var a = document.querySelector('.nav a[href="#' + id + '"]'); if (a) a.hidden = !on; }
-  function link(href, label, cls) {
+  // an empty section disappears together with its links in both section lists (header and side)
+  function show(id, on) {
+    $(id).hidden = !on;
+    document.querySelectorAll('.nav a[href="#' + id + '"], .side-nav a[href="#' + id + '"]').forEach(function (a) { a.hidden = !on; });
+  }
+  function icon(name) { var s = el("span", { class: "ico", "aria-hidden": "true" }); s.innerHTML = ICONS[name]; return s; }
+  function link(href, label, cls, ic) {
     var ext = /^https?:/.test(href);
-    var n = el("a", { href: href, class: cls == null ? "btn" : cls, text: label });
+    var n = el("a", { href: href, class: cls == null ? "btn" : cls });
+    if (ic) n.appendChild(icon(ic));
+    if (label) n.appendChild(document.createTextNode(label));
     if (ext) { n.target = "_blank"; n.rel = "noopener"; }
     return n;
   }
@@ -117,10 +135,10 @@
     document.title = plain(name) + " · Portfolio";
 
     var cta = clear($("cta"));
-    if ((S.projects || []).length) cta.appendChild(link("#projects", UI[lang].see_projects, "btn primary"));
-    if (p.email) cta.appendChild(link("mailto:" + p.email, UI[lang].email, (S.projects || []).length ? "btn" : "btn primary"));
-    if (p.github) cta.appendChild(link(p.github, UI[lang].github));
-    if (p.cv) cta.appendChild(link(p.cv, UI[lang].cv));
+    if ((S.projects || []).length) cta.appendChild(link("#projects", UI[lang].see_projects, "btn primary", "down"));
+    if (p.email) cta.appendChild(link("mailto:" + p.email, UI[lang].email, (S.projects || []).length ? "btn" : "btn primary", "mail"));
+    if (p.github) cta.appendChild(link(p.github, UI[lang].github, "btn", "github"));
+    if (p.cv) cta.appendChild(link(p.cv, UI[lang].cv, "btn", "file"));
 
     var hl = clear($("highlights"));
     (S.highlights || []).forEach(function (h, i) {
@@ -167,13 +185,23 @@
       var i = list.indexOf(p), P = "projects." + i + ".";
       var card = item(el("article", { class: "card" + (p.featured ? " featured" : "") }), "projects", i);
       if (p.image && p.image.src) {
-        card.appendChild(el("img", { class: "card-img", src: p.image.src, alt: t(p.image.alt), loading: "lazy" }));
+        card.appendChild(el("img", { class: "card-img", src: p.image.src, alt: plain(p.image.alt), loading: "lazy", decoding: "async" }));
       }
       card.appendChild(el("div", { class: "card-top" }, [bind(el("span", { class: "kind" }), p.kind, P + "kind"),
         bind(el("span", { class: "period" }), p.period || "", P + "period")]));
       card.appendChild(bind(el("h3"), p.title, P + "title"));
       if (p.summary) card.appendChild(bind(el("p", { class: "summary" }), p.summary, P + "summary"));
 
+      if ((p.metrics || []).length) {
+        var m = el("div", { class: "metrics", role: "group", "aria-label": UI[lang].result });
+        p.metrics.forEach(function (x, j) {
+          m.appendChild(item(el("div", { class: "metric" }, [bind(el("b"), x.value, P + "metrics." + j + ".value"),
+            bind(el("span"), x.label, P + "metrics." + j + ".label")]), P + "metrics", j));
+        });
+        card.appendChild(m);
+      }
+
+      // problem and role fold out, so the list stays easy to scan
       var dl = el("dl");
       [["problem", p.problem], ["role", p.role]].forEach(function (row) {
         if (!row[1]) return;
@@ -185,15 +213,12 @@
         } else bind(dd, row[1], P + row[0]);
         dl.appendChild(el("dt", { text: UI[lang][row[0]] })); dl.appendChild(dd);
       });
-      if (dl.childNodes.length) card.appendChild(dl);
-
-      if ((p.metrics || []).length) {
-        var m = el("div", { class: "metrics", role: "group", "aria-label": UI[lang].result });
-        p.metrics.forEach(function (x, j) {
-          m.appendChild(item(el("div", { class: "metric" }, [bind(el("b"), x.value, P + "metrics." + j + ".value"),
-            bind(el("span"), x.label, P + "metrics." + j + ".label")]), P + "metrics", j));
-        });
-        card.appendChild(m);
+      if (dl.childNodes.length) {
+        var more = el("details", { class: "more" });
+        if (EDITOR) more.open = true;
+        more.appendChild(el("summary", { text: UI[lang].more }));
+        more.appendChild(dl);
+        card.appendChild(more);
       }
       // a link without an address (e.g. just added in the editor) would only reload this page
       var links = (p.links || []).filter(function (x) { return x && x.href; });
@@ -245,10 +270,10 @@
 
   function renderContact() {
     var p = S.profile || {}, box = clear($("contact-cta"));
-    if (p.email) box.appendChild(link("mailto:" + p.email, p.email, "btn primary"));
-    if (p.github) box.appendChild(link(p.github, UI[lang].github));
-    if (p.linkedin) box.appendChild(link(p.linkedin, UI[lang].linkedin));
-    if (p.cv) box.appendChild(link(p.cv, UI[lang].cv));
+    if (p.email) box.appendChild(link("mailto:" + p.email, p.email, "btn primary", "mail"));
+    if (p.github) box.appendChild(link(p.github, UI[lang].github, "btn", "github"));
+    if (p.linkedin) box.appendChild(link(p.linkedin, UI[lang].linkedin, "btn", "linkedin"));
+    if (p.cv) box.appendChild(link(p.cv, UI[lang].cv, "btn", "file"));
   }
 
   function renderUI() {
@@ -281,6 +306,47 @@
     var th = isDark() ? "light" : "dark";
     document.documentElement.dataset.theme = th; save("theme", th); syncTheme();
   });
+  // Both section lists (header on phones, side list on wide screens) mark the section being read.
+  function setupScrollSpy() {
+    var ids = ["about", "projects", "skills", "timeline", "contact"];
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"], .side-nav a[href^="#"]'));
+    var current = null, ticking = false;
+    function update() {
+      ticking = false;
+      var line = window.innerHeight * 0.35, active = null;
+      var visible = ids.map($).filter(function (s) { return s && !s.hidden; });
+      visible.forEach(function (s) { if (s.getBoundingClientRect().top <= line) active = s.id; });
+      // the last section can be too short to reach the line: mark it once the page is scrolled to the end
+      if (visible.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = visible[visible.length - 1].id;
+      if (active === current) return;
+      current = active;
+      links.forEach(function (a) {
+        if (active && a.getAttribute("href") === "#" + active) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
+    function later() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    update();
+  }
+  // Wide screens pin the introduction; if it is taller than the window, let it scroll with the page instead.
+  function fitHero() {
+    var h = $("top");
+    h.classList.remove("unstick");
+    if (getComputedStyle(h).position === "sticky" && h.scrollHeight > h.clientHeight + 1) h.classList.add("unstick");
+  }
+  window.addEventListener("resize", fitHero);
+  $("lang-btn").addEventListener("click", fitHero);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
+
+  // printing shows the folded problem/role text too
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll("details.more").forEach(function (d) { d.open = true; });
+  });
+
   $("year").textContent = new Date().getFullYear();
   renderAll();
+  setupScrollSpy();
+  fitHero();
 })();
