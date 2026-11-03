@@ -30,6 +30,8 @@
 
 /* ===== Base ===== */
 *, *::before, *::after { box-sizing: border-box; }
+/* main.js hides empty parts with the hidden attribute; keep it stronger than display: flex/grid below */
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
@@ -41,13 +43,15 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
-.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 100; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--bg); padding: 8px 12px; border-radius: 8px; z-index: 100; }
 .skip:focus { left: 12px; }
 
 /* ===== Header ===== */
 .site-header {
   position: sticky; top: 0; z-index: 50;
+  background: var(--bg); /* browsers without color-mix() */
   background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -63,18 +67,33 @@ a:hover { text-decoration: underline; }
   font: 600 13px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
 }
 .btn-icon:hover { background: var(--bg-soft); }
-@media (max-width: 720px) { .nav { display: none; } }
+/* theme button: moon while light, sun while dark (same conditions as the dark tokens above) */
+.i-sun { display: none; }
+:root[data-theme="dark"] .i-sun { display: block; }
+:root[data-theme="dark"] .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .i-sun { display: block; }
+  :root:not([data-theme="light"]) .i-moon { display: none; }
+}
+/* phones: the section links get their own header row, which scrolls sideways if it does not fit */
+@media (max-width: 720px) {
+  html { scroll-padding-top: 100px; }
+  .site-header .wrap { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 6px; row-gap: 4px; }
+  .nav { order: 3; flex: 0 0 calc(100% + 16px); margin: 0 -8px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: none; white-space: nowrap; padding: 6px 8px; }
+  .nav a:focus-visible { outline-offset: -2px; }
+}
 
 /* ===== Hero ===== */
 .hero { padding: 72px 0 40px; }
 .eyebrow { font: 600 13.5px var(--font); color: var(--accent); letter-spacing: .02em; margin: 0 0 14px; }
 .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); margin: 0 0 18px; display: block; }
-.avatar[hidden] { display: none; }
 .hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.25; letter-spacing: -.025em; margin: 0 0 16px; }
 .hero .lead { font-size: clamp(16px, 2.2vw, 18.5px); color: var(--fg-muted); max-width: 680px; margin: 0 0 28px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn {
-  display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 18px; line-height: 1.3;
   border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid var(--border);
   color: var(--fg); background: var(--bg);
 }
@@ -117,6 +136,8 @@ section { padding: 48px 0; border-top: 1px solid var(--border); }
   padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
 }
 .card.featured { grid-column: 1 / -1; }
+/* featured cards span the full width: a wider picture keeps them from getting too tall */
+.card.featured .card-img { aspect-ratio: 21 / 9; }
 .card-img { width: calc(100% + 44px); margin: -22px -22px 4px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; border-bottom: 1px solid var(--border); background: var(--bg-soft); }
 .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .card .kind { font: 700 12.5px var(--font); color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
@@ -137,7 +158,7 @@ section { padding: 48px 0; border-top: 1px solid var(--border); }
 .links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; font-weight: 600; }
 
 /* Skills */
-.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 .skill { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
 .skill h3 { margin: 0 0 8px; font-size: 15px; }
 .skill .tags { margin: 0; padding: 0; }
@@ -157,6 +178,18 @@ section { padding: 48px 0; border-top: 1px solid var(--border); }
 footer { padding: 32px 0 48px; color: var(--fg-muted); font-size: 13.5px; border-top: 1px solid var(--border); }
 
 @media print {
-  .site-header, .controls, .filters, .cta { display: none !important; }
-  section { break-inside: avoid; }
+  /* paper is white: print with the light colors even when the page is in dark mode */
+  :root:root {
+    --bg: #ffffff; --bg-soft: #f6f7f9; --fg: #16181d; --fg-muted: #5b6270; --border: #e3e6eb;
+    --accent: #1f5fbf; --accent-soft: #e8f0fb; --tag-bg: #f0f2f5; --shadow: none; color-scheme: light;
+  }
+  .site-header, .filters, #cta { display: none !important; }
+  .hero { padding-top: 0; }
+  /* backgrounds are usually not printed: keep button text dark */
+  .btn, .btn.primary { background: none; color: var(--fg); border-color: var(--border); }
+  .card, .skill, .hl, .timeline li, .contact-box { break-inside: avoid; }
+  .sec-title, .sec-sub { break-after: avoid; }
+  /* show where links go */
+  .links a[href^="http"]::after, .facts a[href^="http"]::after, .timeline a[href^="http"]::after,
+  #contact-cta a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: var(--fg-muted); }
 }

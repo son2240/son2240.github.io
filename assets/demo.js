@@ -1,4 +1,4 @@
-// 디자인 확인용 가짜 예시 데이터. 주소 뒤에 ?demo 를 붙였을 때만 화면에 나온다.
+// 디자인 확인용 가짜 예시 데이터. 주소 뒤에 ?demo를 붙였을 때만 화면에 나온다.
 // 실제 내용이 아니다. content.js 형식을 볼 때 참고용.
 window.SITE_DEMO = {
   highlights: [
@@ -32,6 +32,11 @@ window.SITE_DEMO = {
       summary: { ko: "일반 카드 모양입니다.", en: "A regular card." },
       role: { ko: "역할을 한 줄로 적을 수도 있습니다.", en: "Role can also be a single line." },
       metrics: [{ value: "0.00", label: { ko: "예시", en: "Example" } }],
+      // 카드 위 그림 (16:9로 잘림). 실제로는 편집기의 '이미지 올리기'가 "assets/img/photo.jpg" 같은 경로를 넣는다.
+      image: {
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect width='160' height='90' fill='%23dfe4ec'/><text x='80' y='49' font-size='9' text-anchor='middle' fill='%235b6270' font-family='sans-serif'>16 : 9</text></svg>",
+        alt: { ko: "예시 그림", en: "Example picture" }
+      },
       tags: ["Tag D"]
     },
     {
@@ -47,6 +52,7 @@ window.SITE_DEMO = {
     { group: { ko: "예시 묶음 2", en: "Example group 2" }, items: ["Item C"] }
   ],
   timeline: [
-    { when: "2026.03 –", what: { ko: "예시 이력", en: "Example entry" }, desc: { ko: "설명 한 줄", en: "One-line description" } }
+    { when: "2026.03 –", what: { ko: "예시 이력", en: "Example entry" }, desc: { ko: "설명 한 줄", en: "One-line description" } },
+    { when: "2025", what: { ko: "링크가 있는 이력 (href)", en: "Entry with a link (href)" }, href: "#" }
   ]
 };
