@@ -8,8 +8,7 @@
       skip: "본문으로 건너뛰기", nav_projects: "프로젝트", nav_about: "소개", nav_skills: "기술", nav_timeline: "이력", nav_contact: "연락",
       nav_aria: "페이지 안 이동", more: "과정과 결과 보기", back: "모든 프로젝트", problem: "문제", role: "맡은 일", numbers: "주요 수치",
       period: "기간", tech: "기술", links: "링크", next: "다음 프로젝트", email: "이메일", cv: "이력서 (PDF)",
-      noise: "노이즈", targets: "X에 넣을 분야", field_note: "위에서 X에 넣을 분야를 골라 보세요. 점들은 Diffusion 모델의 실제 식대로 움직입니다.",
-      contact_text: "연구, 협업, 채용 이야기는 이메일이 가장 빠릅니다.", footer: "직접 만든 사이트 편집기로 관리합니다",
+      noise: "노이즈", targets: "X에 넣을 분야", field_note: "X에 넣을 분야 선택. 점은 Diffusion 모델의 실제 식대로 움직임",
       scene: "장면", compare: "비교", diff: "차이 (95% 구간)", failed: "10° 넘게 틀림",
       lang_aria: "Switch to English", theme_aria: "다크 모드", title: "AI for X: Diffusion 모델과 VLM 연구"
     },
@@ -17,8 +16,7 @@
       skip: "Skip to content", nav_projects: "Projects", nav_about: "About", nav_skills: "Skills", nav_timeline: "Timeline", nav_contact: "Contact",
       nav_aria: "On this page", more: "Read the case study", back: "All projects", problem: "The problem", role: "My part", numbers: "Key numbers",
       period: "Period", tech: "Built with", links: "Links", next: "Next project", email: "Email", cv: "Resume (PDF)",
-      noise: "Noise", targets: "Choose a field for X", field_note: "Pick a field above to replace X. The dots follow the real equation behind diffusion models.",
-      contact_text: "For research, collaboration or hiring, email is the fastest way to reach me.", footer: "Maintained with my own site editor",
+      noise: "Noise", targets: "Choose a field for X", field_note: "Pick a field to replace X. The dots follow the real equation behind diffusion models.",
       scene: "Scene", compare: "Comparison", diff: "Difference (95% interval)", failed: "Off by more than 10°",
       lang_aria: "한국어로 보기", theme_aria: "Dark mode", title: "AI for X: research on diffusion and vision-language models"
     }
@@ -280,6 +278,11 @@
   }
 
   /* ---------- case study ---------- */
+  function points(list, path) { // one fact per line; a fact on its own needs no bullet
+    var alone = (list || []).length === 1;
+    var lines = many(list, function (x, i) { return item(bind(el(alone ? "p" : "li"), x, path + "." + i), path, i); });
+    return alone ? lines[0] : el("ul", { class: "points" }, lines);
+  }
   function chapter(title, kids, titlePath) {
     return el("section", { class: "chapter" }, [titlePath ? bind(el("h2"), title, titlePath) : el("h2", { text: title }), el("div", { class: "prose" }, kids)]);
   }
@@ -300,16 +303,15 @@
     var cover = figure(p.cover, P + "cover.", "", true), n = numbers(p, P, "case-numbers");
     if (cover) main.appendChild(cover);
     if (n) main.appendChild(n);
-    if (p.problem) main.appendChild(chapter(ui("problem"), [bind(el("p"), p.problem, P + "problem")]));
+    if ((p.problem || []).length) main.appendChild(chapter(ui("problem"), [points(p.problem, P + "problem")]));
     many(p.story, function (c, j) {
       var Q = P + "story." + j + ".";
-      main.appendChild(item(chapter(c.title, many(c.body, function (x, k) { return item(bind(el("p"), x, Q + "body." + k), Q + "body", k); })
-        .concat([figure(c.figure, Q + "figure.")]), Q + "title"), P + "story", j));
+      main.appendChild(item(chapter(c.title, [(c.body || []).length ? points(c.body, Q + "body") : null, figure(c.figure, Q + "figure.")], Q + "title"), P + "story", j));
     });
-    if ((p.role || []).length) main.appendChild(chapter(ui("role"), many(p.role, function (x, j) { return item(bind(el("p"), x, P + "role." + j), P + "role", j); })));
+    if ((p.role || []).length) main.appendChild(chapter(ui("role"), [points(p.role, P + "role")]));
     if (next && next !== p) main.appendChild(el("a", { class: "next", href: caseUrl(next) }, [el("span", { text: ui("next") }), el("b", { text: plain(next.title) })]));
     var mail = (S.profile || {}).email;
-    if (mail) main.appendChild(el("p", { class: "case-end" }, [ui("contact_text") + " ", link("mailto:" + mail, [mail])]));
+    if (mail) main.appendChild(el("p", { class: "case-end" }, [ui("email") + " ", link("mailto:" + mail, [mail])]));
   }
 
   /* ---------- page chrome ---------- */
@@ -357,7 +359,7 @@
     update();
   }
 
-  var BLOCKS = ".hero, .work, .split, .case-head, .case-numbers, .chapter, .chapter .prose > *";
+  var BLOCKS = ".hero, .work, .split, .case-head, .case-numbers, .chapter, .chapter .prose > p, .points > li, .chapter figure";
   function setLang(next) { // the page is built again, so the block the reader was at goes back to the same height
     var at = -1, top = 0;
     Array.prototype.forEach.call(document.querySelectorAll(BLOCKS), function (n, i) {

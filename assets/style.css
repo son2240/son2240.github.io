@@ -232,9 +232,8 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .rows b { font-weight: 700; letter-spacing: -.02em; }
 .rows .desc { display: block; margin-top: 2px; color: var(--slate); }
 .items span:not(:last-child)::after { content: ", "; }
-.prose + .rows { margin-top: 36px; }
+.prose:not(:empty) + .rows { margin-top: 36px; }
 .mail { font-size: clamp(1.375rem, 3.4vw, 2.375rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.3; overflow-wrap: normal; }
-.contact p { color: var(--slate); margin-bottom: 14px; }
 .contact .hero-links { margin-top: 18px; }
 @media (max-width: 860px) {
   .split { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
@@ -257,8 +256,10 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .chapter { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap); padding-block: clamp(36px, 4.6vw, 60px); border-top: 1px solid var(--line); }
 .chapter h2 { font-size: clamp(1.4375rem, 2.2vw, 1.8125rem); line-height: 1.35; position: sticky; top: calc(var(--head) + 24px); align-self: start; }
 .chapter figure { margin-top: 36px; }
-.chapter ul { padding-left: 1.1em; max-width: 38em; }
-.chapter ul li + li { margin-top: .5em; }
+.points { list-style: none; padding: 0; max-width: 40em; }
+.points li { position: relative; padding-left: 22px; line-height: 1.7; text-wrap: pretty; }
+.points li + li { margin-top: .7em; }
+.points li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--noise); }
 @media (max-width: 860px) { .chapter { grid-template-columns: minmax(0, 1fr); row-gap: 16px; } .chapter h2 { position: static; } }
 .next { display: block; padding-block: clamp(36px, 5vw, 64px); border-top: 1px solid var(--line); text-decoration: none; }
 .next span { display: block; color: var(--slate); }
@@ -272,7 +273,7 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 
 @media (forced-colors: active) {
-  .flow-node, .flow-step::before, .flow-stop::before, .flow-stop::after, .hud-screen, .plot .dot, .plot .bar, .plot .g, .legend i { forced-color-adjust: none; }
+  .flow-node, .flow-step::before, .flow-stop::before, .flow-stop::after, .hud-screen, .plot .dot, .plot .bar, .plot .g, .legend i, .points li::before { forced-color-adjust: none; }
   .noise input::-webkit-slider-runnable-track { background: CanvasText; forced-color-adjust: none; }
   .noise input::-moz-range-track { background: CanvasText; forced-color-adjust: none; }
   .noise input::-webkit-slider-thumb { background: Highlight; forced-color-adjust: none; }

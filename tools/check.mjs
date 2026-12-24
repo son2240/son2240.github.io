@@ -30,6 +30,7 @@ const FIGURES = ["image", "flow", "interval", "dumbbell", "hud"];
 const korean = (v) => String((v && v.ko) || "").replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ");
 site.projects.forEach((p, i) => {
   for (const key of ["slug", "kind", "title", "summary"]) if (!(typeof p[key] === "string" ? p[key] : korean(p[key]))) problems.push(`projects.${i}.${key} is missing`);
+  for (const [name, list] of [["problem", p.problem], ["role", p.role], ...(p.story || []).map((c, j) => [`story.${j}.body`, c.body])]) if (list && !Array.isArray(list)) problems.push(`projects.${i}.${name}: write a list, one fact per line`);
   for (const f of [p.cover, ...(p.story || []).map((c) => c.figure)]) if (f && !FIGURES.includes(f.type)) problems.push(`projects.${i}: unknown figure type "${f.type}" (use ${FIGURES.join(", ")})`);
 });
 const cv = site.profile.cv;
