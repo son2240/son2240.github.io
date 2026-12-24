@@ -133,7 +133,7 @@ img { max-width: 100%; }
 }
 
 /* numbers as a ledger: the figure, then what it means */
-.ledger > div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.ledger > div { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); align-items: baseline; }
 .ledger dt { font-weight: 700; font-size: 1.1875rem; letter-spacing: -.025em; white-space: nowrap; }
 .ledger dd { font-size: .9688rem; line-height: 1.6; color: var(--slate); }
 

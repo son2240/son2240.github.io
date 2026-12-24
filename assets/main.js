@@ -110,11 +110,12 @@
       ]), P + "steps", i);
     }));
     ol.style.setProperty("--n", steps.length);
-    // side by side when every step gets enough room, otherwise top to bottom (always on a phone)
-    function fit() { ol.classList.toggle("is-row", ol.clientWidth >= Math.max(380, steps.length * 100)); }
+    function fit() { fitFlow(ol); }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(ol); else setTimeout(fit, 0);
     return ol;
   }
+  // side by side when every step gets enough room, otherwise top to bottom (always on a phone)
+  function fitFlow(ol) { ol.classList.toggle("is-row", ol.clientWidth >= Math.max(380, ol.children.length * 100)); }
   function picture(f, eager) {
     var n = el("img", { src: url(t(f.src)), alt: plain(f.alt), loading: eager ? "eager" : "lazy" });
     if (f.w && f.h) { n.width = f.w; n.height = f.h; } // keeps the page from jumping while it loads
@@ -371,10 +372,11 @@
       try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&]lang=)\w*/, "$1" + lang) + location.hash); } catch (e) {}
     }
     render();
+    Array.prototype.forEach.call(document.querySelectorAll(".flow"), fitFlow); // their height counts before the place is restored
     if (field) field.word("X");
     var block = document.querySelectorAll(BLOCKS)[at];
     function hold() { window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: "instant" }); }
-    if (block && window.scrollY > 0) { hold(); requestAnimationFrame(function () { requestAnimationFrame(hold); }); } // again once flow() has its layout
+    if (block && window.scrollY > 0) { hold(); requestAnimationFrame(function () { requestAnimationFrame(hold); }); } // again once everything has its layout
   }
   $("lang-btn").addEventListener("click", function () { setLang(lang === "ko" ? "en" : "ko"); });
   $("theme-btn").addEventListener("click", function () { var v = isDark() ? "light" : "dark"; root.setAttribute("data-theme", v); save("theme", v); syncTheme(); });
