@@ -35,7 +35,10 @@
   function t(v) { // { ko, en } -> page language, falling back to the other one; numbers and strings as they are
     if (v == null) return "";
     if (typeof v === "object") v = v[lang] || v.ko || v.en || "";
-    return String(v);
+    v = String(v);
+    // Keep a Korean particle on the line of the sign it follows ("30.6%" + "가") with a word joiner. Paths stay as they
+    // are, and so does everything in the editor, which saves the text it finds on the page.
+    return EDITOR || /^\S*\/\S*$/.test(v) ? v : v.replace(/([%)\]\u00b0])(?=[\uac00-\ud7a3])/g, "$1\u2060");
   }
   function $(id) { return document.getElementById(id); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
