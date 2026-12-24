@@ -21,7 +21,7 @@
     var ctx = canvas.getContext("2d"), N = window.innerWidth < 640 ? 1500 : 2700;
     var eps = new Float32Array(N * 2), x0 = new Float32Array(N * 2), tilt = new Float32Array(N), reach = [2, 2];
     var sprite = document.createElement("canvas");
-    var W = 0, H = 0, t = T, raf = 0, colors = null, word = "X";
+    var W = 0, H = 0, t = T, raf = 0, colors = null, word = "X", waiting = null; // waiting: a chosen word that is not in the dots yet
     var rand = rng(2240);
     for (var k = 0; k < N; k++) {
       var r = Math.sqrt(-2 * Math.log(1 - rand())), a = 2 * Math.PI * rand();
@@ -50,7 +50,7 @@
       for (k = 0; k < 2 * N; k++) { to[k] /= v; far[k % 2] = Math.max(far[k % 2], Math.abs(to[k])); }
       return { x0: to, reach: far };
     }
-    function use(w) { x0 = w.x0; reach = w.reach; }
+    function use(w) { x0 = w.x0; reach = w.reach; waiting = null; }
 
     function rgb(name) {
       var s = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace("#", "");
@@ -101,7 +101,7 @@
 
     return {
       start: function (animate) { if (animate && !still()) run(T, 0, 2800, out); else set(0); },
-      noise: function (v) { stop(); set(v); },
+      noise: function (v) { stop(); if (waiting) use(waiting); set(v); },
       recolor: function () { readColors(); draw(); },
       refont: function () { use(sample(word)); draw(); }, // the web font can arrive after the first draw
       word: function (text) {
@@ -109,6 +109,7 @@
         word = text;
         var next = sample(text), from = reach;
         if (still()) { use(next); set(0); return; }
+        waiting = next;
         // add noise until the old word is gone (easing into the new word's scale), swap x_0, denoise into it
         run(t, 760, 520, function (p) { return p * p; }, function () { use(next); run(760, 0, 1700, out); }, function (p) {
           reach = [from[0] + (next.reach[0] - from[0]) * p, from[1] + (next.reach[1] - from[1]) * p];

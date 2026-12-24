@@ -67,7 +67,6 @@ img { max-width: 100%; }
   .site-header .wrap { gap: 14px; }
   .nav { gap: 16px; }
   .nav a { font-size: .9375rem; }
-  .nav a.minor { display: none; }
 }
 @media (max-width: 400px) {
   .site-header .wrap { gap: 10px; padding-inline: 16px; }
@@ -75,7 +74,10 @@ img { max-width: 100%; }
   .nav a { font-size: .875rem; }
   .btn-icon { min-width: 36px; padding: 0 6px; }
 }
-@media (max-width: 350px) { .nav a[href="#about"] { display: none; } } /* still one short scroll away */
+/* in em, so the header also gives way when the browser's own text size is larger */
+@media (max-width: 40em) { .nav a.minor { display: none; } }
+@media (max-width: 22.4em) { .nav a[href="#about"] { display: none; } } /* still one short scroll away */
+@media (max-width: 19.9em) { .nav { display: none; } .controls { margin-left: auto; } }
 
 /* ===== Hero: "AI for X", where X comes out of the noise ===== */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--gap); align-items: center; min-height: min(780px, calc(100svh - var(--head) - 84px)); padding-block: 20px 28px; }
@@ -102,6 +104,10 @@ img { max-width: 100%; }
   .hero h1 strong { font-size: clamp(4rem, 21vw, 7rem); }
   .field canvas { height: auto; aspect-ratio: 5 / 4; }
 }
+@media (max-width: 640px) { /* brings the controls closer to the first screen */
+  .hero { row-gap: 20px; padding-top: 16px; }
+  .field canvas { aspect-ratio: 8 / 5; }
+}
 
 /* ===== Projects on the home page ===== */
 .group { padding-block: clamp(56px, 8vw, 104px) 0; }
@@ -115,6 +121,9 @@ img { max-width: 100%; }
 .work-head h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .work-head p { margin-top: 14px; color: var(--slate); }
 .work-fig { grid-area: fig; }
+.work-fig .fig-body { position: relative; }
+.cover-link { position: absolute; inset: 0; z-index: 2; }
+@media (hover: hover) { .work-fig .fig-body:has(.cover-link):hover { outline: 2px solid var(--signal); } }
 .work-foot { grid-area: foot; margin-top: 28px; }
 .work-links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 22px; font-weight: 600; }
 @media (max-width: 860px) {
@@ -124,7 +133,7 @@ img { max-width: 100%; }
 
 /* numbers as a ledger: the figure, then what it means */
 .ledger > div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); align-items: baseline; }
-.ledger dt { font-weight: 700; font-size: 1.1875rem; letter-spacing: -.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ledger dt { font-weight: 700; font-size: 1.1875rem; letter-spacing: -.025em; white-space: nowrap; }
 .ledger dd { font-size: .9688rem; line-height: 1.6; color: var(--slate); }
 
 /* ===== Figures ===== */
@@ -158,6 +167,8 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 
 /* the LENS glasses screen: sizes are the app's own, in units of its 480 px width */
 .hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: clamp(18px, 2.4vw, 32px); }
+@media (min-width: 641px) { .work-fig .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .work-fig .hud > :nth-child(n+2) { display: none; } } /* the case study shows them all */
 .hud-screen { container-type: inline-size; position: relative; aspect-ratio: 1; background: #000; color: #00ff00; overflow: hidden; }
 .hud-screen p { line-height: 1.24; letter-spacing: 0; text-wrap: wrap; }
 .hud-card { position: absolute; inset: 0 2.1cqw 13cqw; border: .7cqw solid; padding: 3cqw 2.8cqw; display: grid; gap: 2.6cqw; align-content: start; }
@@ -179,6 +190,7 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .plot { height: 28px; }
 .is-tall .plot { height: 56px; }
 .plot-table.is-tall .plot-cell { width: 44%; }
+.plot-table.is-tall .num { padding-left: 32px; } /* clears the last number of the axis */
 .axis { height: 22px; font-size: .875rem; color: var(--slate); }
 .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .plot i { position: absolute; }
@@ -198,15 +210,18 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .plot-wrap { container-type: inline-size; }
 @container (max-width: 440px) { /* phones: name and numbers on one line, the plot full width under them */
   .plot-table, .plot-table thead, .plot-table tbody { display: block; }
-  .plot-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; padding-top: 10px; }
+  .plot-table tr { display: grid; grid-template-columns: minmax(min-content, 1fr) auto auto; align-items: baseline; padding-top: 10px; }
   .plot-table .plot-cell, .plot-table.is-tall .plot-cell { grid-area: 2 / 1 / auto / -1; width: auto; margin-inline: 8px; }
+  .plot-table .name { padding-right: 6px; }
   .plot-table .num { min-width: 4.6em; }
+  .plot-table.is-tall .num { padding-left: 16px; }
+  .plot-table.is-tall thead .num { white-space: normal; }
   .plot, .is-tall .plot { height: 24px; }
   .plot-table thead tr { padding-top: 0; }
 }
 
 /* ===== Text sections: heading on the left, content on the right ===== */
-.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap); padding-block: clamp(56px, 8vw, 104px) 0; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap); padding-block: clamp(56px, 8vw, 104px) 0; } /* the same edge as the project pictures above */
 .split > h2 { position: sticky; top: calc(var(--head) + 24px); align-self: start; }
 .prose p { max-width: 38em; }
 .prose p + p { margin-top: 1.1em; }
@@ -235,33 +250,57 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .case-meta dt { font-size: .9375rem; color: var(--slate); }
 .case-meta dd { font-weight: 600; }
 .case-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px var(--gap); padding-block: clamp(40px, 5vw, 64px); }
-.case-numbers dt { font-size: clamp(2rem, 4vw, 3.125rem); font-weight: 700; letter-spacing: -.05em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.case-numbers dt { font-size: clamp(2rem, 4vw, 3.125rem); font-weight: 700; letter-spacing: -.05em; line-height: 1.15; }
 .case-numbers dd { margin-top: 8px; color: var(--slate); font-size: 1rem; line-height: 1.65; }
 @media (max-width: 720px) { .case-numbers { grid-template-columns: minmax(0, 1fr); } }
 .chapter { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap); padding-block: clamp(36px, 4.6vw, 60px); border-top: 1px solid var(--line); }
 .chapter h2 { font-size: clamp(1.4375rem, 2.2vw, 1.8125rem); line-height: 1.35; position: sticky; top: calc(var(--head) + 24px); align-self: start; }
 .chapter figure { margin-top: 36px; }
 .chapter ul { padding-left: 1.1em; max-width: 38em; }
-.chapter li + li { margin-top: .5em; }
+.chapter ul li + li { margin-top: .5em; }
 @media (max-width: 860px) { .chapter { grid-template-columns: minmax(0, 1fr); row-gap: 16px; } .chapter h2 { position: static; } }
 .next { display: block; padding-block: clamp(36px, 5vw, 64px); border-top: 1px solid var(--line); text-decoration: none; }
 .next span { display: block; color: var(--slate); }
-.next b { display: block; margin-top: 6px; font-size: clamp(1.5rem, 3.4vw, 2.5rem); letter-spacing: -.04em; line-height: 1.3; }
+.next b { display: block; margin-top: 6px; text-wrap: balance; font-size: clamp(1.5rem, 3.4vw, 2.5rem); letter-spacing: -.04em; line-height: 1.3; }
 .next:hover b { color: var(--signal); }
+.case-end { padding-top: 28px; border-top: 1px solid var(--line); color: var(--slate); }
+.case-end a { color: var(--ink); font-weight: 600; }
+.case-end a:hover { color: var(--signal); }
 
 .site-footer { margin-top: clamp(64px, 9vw, 120px); padding-block: 28px 48px; color: var(--slate); font-size: .9375rem; }
 .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 
 @media (forced-colors: active) {
-  .flow-node, .hud-screen, .plot .dot, .plot .bar, .legend i { forced-color-adjust: none; }
+  .flow-node, .flow-step::before, .flow-stop::before, .flow-stop::after, .hud-screen, .plot .dot, .plot .bar, .plot .g, .legend i { forced-color-adjust: none; }
+  .noise input::-webkit-slider-runnable-track { background: CanvasText; forced-color-adjust: none; }
+  .noise input::-moz-range-track { background: CanvasText; forced-color-adjust: none; }
+  .noise input::-webkit-slider-thumb { background: Highlight; forced-color-adjust: none; }
+  .noise input::-moz-range-thumb { background: Highlight; forced-color-adjust: none; }
   .targets button[aria-pressed="true"] { color: Highlight; }
 }
 @media print {
   :root:root { --paper: #fff; --mist: #f2f4f8; --ink: #10131a; --slate: #4d5463; --line: #cfd4de; --signal: #1f3fe0; --stop: #c2410c; --noise: #a3abba; color-scheme: light; }
-  .site-header, .field, .next, .back { display: none !important; }
+  html { font-size: 82%; } /* about 10 pt */
+  .site-header, .site-footer, .field, .next, .back { display: none !important; }
+  .fig-body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* the marks in the charts are backgrounds, which browsers leave out of print */
+  .hero, .case-head { padding-block: 0 20px; }
+  .group, .group:first-child, .split { padding-block: 12px 0; }
+  .work, .chapter, .case-end { padding-block: 14px; }
+  .work { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "head fig" "foot fig"; row-gap: 0; column-gap: 28px; }
+  .work-foot { margin-top: 12px; }
+  .work-links { margin-top: 12px; }
+  .work-fig .fig-body.pad { padding: 16px; }
+  .ledger > div { grid-template-columns: 5.4rem minmax(0, 1fr); gap: 10px; padding-block: 7px; }
+  .case-end { padding-bottom: 0; }
+  .case-numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 22px; }
+  .chapter figure { margin-top: 18px; }
+  .plot { height: 24px; }
+  .is-tall .plot { height: 44px; }
+  .case-end { break-before: avoid; }
   .hero { display: block; min-height: 0; }
-  .split > h2, .chapter h2 { position: static; }
+  .split, .chapter { display: block; } /* in a grid, the next rule does not hold */
+  .split > h2, .chapter h2 { position: static; margin-bottom: 14px; }
   h2, h3 { break-after: avoid; } /* a heading never stays behind on the previous page */
-  .work, figure, .ledger > div { break-inside: avoid; }
+  .work, figure, .ledger > div, .rows > * { break-inside: avoid; }
   .hero-links a[href^="http"]::after, .work-links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
 }

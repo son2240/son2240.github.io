@@ -8,19 +8,19 @@
       skip: "본문으로 건너뛰기", nav_projects: "프로젝트", nav_about: "소개", nav_skills: "기술", nav_timeline: "이력", nav_contact: "연락",
       nav_aria: "페이지 안 이동", more: "과정과 결과 보기", back: "모든 프로젝트", problem: "문제", role: "맡은 일", numbers: "주요 수치",
       period: "기간", tech: "기술", links: "링크", next: "다음 프로젝트", email: "이메일", cv: "이력서 (PDF)",
-      noise: "노이즈", targets: "X에 넣을 분야", field_note: "점들은 확산 모델의 실제 식대로 움직입니다. 노이즈를 직접 조절해 보세요.",
+      noise: "노이즈", targets: "X에 넣을 분야", field_note: "위에서 X에 넣을 분야를 골라 보세요. 점들은 Diffusion 모델의 실제 식대로 움직입니다.",
       contact_text: "연구, 협업, 채용 이야기는 이메일이 가장 빠릅니다.", footer: "직접 만든 사이트 편집기로 관리합니다",
       scene: "장면", compare: "비교", diff: "차이 (95% 구간)", failed: "10° 넘게 틀림",
-      lang_aria: "Switch to English", theme_aria: "다크 모드", title: "AI for X"
+      lang_aria: "Switch to English", theme_aria: "다크 모드", title: "AI for X: Diffusion 모델과 VLM 연구"
     },
     en: {
       skip: "Skip to content", nav_projects: "Projects", nav_about: "About", nav_skills: "Skills", nav_timeline: "Timeline", nav_contact: "Contact",
       nav_aria: "On this page", more: "Read the case study", back: "All projects", problem: "The problem", role: "My part", numbers: "Key numbers",
       period: "Period", tech: "Built with", links: "Links", next: "Next project", email: "Email", cv: "Resume (PDF)",
-      noise: "Noise", targets: "Choose a field for X", field_note: "The dots follow the real diffusion equation. Try changing the noise.",
+      noise: "Noise", targets: "Choose a field for X", field_note: "Pick a field above to replace X. The dots follow the real equation behind diffusion models.",
       contact_text: "For research, collaboration or hiring, email is the fastest way to reach me.", footer: "Maintained with my own site editor",
       scene: "Scene", compare: "Comparison", diff: "Difference (95% interval)", failed: "Off by more than 10°",
-      lang_aria: "한국어로 보기", theme_aria: "Dark mode", title: "AI for X"
+      lang_aria: "한국어로 보기", theme_aria: "Dark mode", title: "AI for X: research on diffusion and vision-language models"
     }
   };
 
@@ -29,6 +29,7 @@
   // The site editor's preview adds <style id="__se_live">; there the page stays still and links point at files.
   var EDITOR = !!document.getElementById("__se_live"), FILES = EDITOR || location.protocol === "file:";
   var lang = root.lang === "en" ? "en" : "ko", field = null;
+  var about = document.querySelector('meta[name="description"]'), aboutKo = about ? about.content : "";
 
   /* ---------- helpers ---------- */
   function ui(k) { return UI[lang][k]; }
@@ -94,6 +95,10 @@
   }
   function caseUrl(p) { return ROOT + "projects/" + p.slug + "/" + (FILES ? "index.html" : ""); }
   function many(list, fn) { return (list || []).map(fn); }
+  function describe(title, english) { // the Korean description is written in the page's <head>
+    document.title = title;
+    if (about) about.content = lang === "ko" ? aboutKo : english;
+  }
 
   /* ---------- figures ---------- */
   function flow(f, P) {
@@ -107,8 +112,8 @@
       ]), P + "steps", i);
     }));
     ol.style.setProperty("--n", steps.length);
-    // side by side when every step gets enough room, otherwise top to bottom
-    function fit() { ol.classList.toggle("is-row", ol.clientWidth >= steps.length * 108); }
+    // side by side when every step gets enough room, otherwise top to bottom (always on a phone)
+    function fit() { ol.classList.toggle("is-row", ol.clientWidth >= Math.max(380, steps.length * 100)); }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(ol); else setTimeout(fit, 0);
     return ol;
   }
@@ -235,10 +240,12 @@
     });
     groups.forEach(function (g, n) {
       box.appendChild(el("section", { class: "group", "aria-labelledby": "group-" + n }, [el("h2", { id: "group-" + n, text: g.kind })].concat(g.items.map(function (p) {
-        var i = list.indexOf(p), P = "projects." + i + ".", go = el("a", { href: caseUrl(p) });
+        var i = list.indexOf(p), P = "projects." + i + ".", go = el("a", { href: caseUrl(p) }), fig = figure(p.cover, P + "cover.", "work-fig");
+        // the picture opens the case study too; the title stays the link for the keyboard and screen readers
+        if (fig && !EDITOR) fig.firstChild.appendChild(el("a", { class: "cover-link", href: caseUrl(p), tabindex: "-1", "aria-hidden": "true" }));
         return item(el("article", { class: "work" }, [
           el("div", { class: "work-head" }, [el("h3", null, [bind(go, p.title, P + "title")]), bind(el("p"), p.summary, P + "summary")]),
-          figure(p.cover, P + "cover.", "work-fig"),
+          fig,
           el("div", { class: "work-foot" }, [numbers(p, P, "ledger"),
             el("p", { class: "work-links" }, [el("a", { href: caseUrl(p), "aria-label": plain(p.title) + ": " + ui("more"), text: ui("more") })].concat(projectLinks(p, P)))])
         ]), "projects", i);
@@ -281,17 +288,18 @@
     list.forEach(function (x, k) { if (x.slug === slug) i = k; });
     if (i < 0) { main.appendChild(el("p", null, [el("a", { href: ROOT || "./", text: ui("back") })])); return; }
     var p = list[i], P = "projects." + i + ".", home = ROOT + (FILES ? "index.html" : "");
-    document.title = plain(p.title) + " | " + (plain((S.profile || {}).name) || "son2240");
+    describe(plain(p.title) + " | " + (plain((S.profile || {}).name) || "son2240"), plain(p.summary));
     var links = projectLinks(p, P), next = list[(i + 1) % list.length];
     function meta(k, v) { return el("div", null, [el("dt", { text: ui(k) }), v]); }
     main.appendChild(el("header", { class: "case-head" }, [
       el("a", { class: "back", href: home + "#projects", text: ui("back") }),
       bind(el("h1"), p.title, P + "title"), bind(el("p", { class: "lead" }), p.summary, P + "summary"),
-      el("dl", { class: "case-meta" }, [meta("period", bind(el("dd"), p.period, P + "period")),
+      el("dl", { class: "case-meta" }, [t(p.period) ? meta("period", bind(el("dd"), p.period, P + "period")) : null,
         (p.tags || []).length ? meta("tech", el("dd", { class: "items" }, many(p.tags, function (x, j) { return item(bind(el("span"), x, P + "tags." + j), P + "tags", j); }))) : null,
         links.length ? meta("links", el("dd", { class: "items" }, links.map(function (a) { return el("span", null, [a]); }))) : null])]));
-    main.appendChild(figure(p.cover, P + "cover.", "", true));
-    var n = numbers(p, P, "case-numbers"); if (n) main.appendChild(n);
+    var cover = figure(p.cover, P + "cover.", "", true), n = numbers(p, P, "case-numbers");
+    if (cover) main.appendChild(cover);
+    if (n) main.appendChild(n);
     if (p.problem) main.appendChild(chapter(ui("problem"), [bind(el("p"), p.problem, P + "problem")]));
     many(p.story, function (c, j) {
       var Q = P + "story." + j + ".";
@@ -300,6 +308,8 @@
     });
     if ((p.role || []).length) main.appendChild(chapter(ui("role"), many(p.role, function (x, j) { return item(bind(el("p"), x, P + "role." + j), P + "role", j); })));
     if (next && next !== p) main.appendChild(el("a", { class: "next", href: caseUrl(next) }, [el("span", { text: ui("next") }), el("b", { text: plain(next.title) })]));
+    var mail = (S.profile || {}).email;
+    if (mail) main.appendChild(el("p", { class: "case-end" }, [ui("contact_text") + " ", link("mailto:" + mail, [mail])]));
   }
 
   /* ---------- page chrome ---------- */
@@ -312,7 +322,7 @@
     var other = lang === "ko" ? "en" : "ko", b = $("lang-btn");
     b.textContent = other.toUpperCase(); b.lang = other; b.title = ui("lang_aria"); b.setAttribute("aria-label", other.toUpperCase() + ": " + ui("lang_aria"));
     $("theme-btn").setAttribute("aria-label", ui("theme_aria")); $("theme-btn").title = ui("theme_aria");
-    if (PAGE === "home") document.title = plain(name) + " | " + ui("title");
+    if (PAGE === "home") describe(plain(name) + " | " + ui("title"), plain((S.profile || {}).lead));
     syncTheme();
   }
   function render() {
@@ -320,6 +330,7 @@
     if (PAGE === "home") { renderHero(); renderProjects(); renderAbout(); } else renderCase();
   }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function saved(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   var system = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   function isDark() { var v = root.getAttribute("data-theme"); return v ? v === "dark" : !!(system && system.matches); }
   function syncTheme() { $("theme-btn").setAttribute("aria-pressed", String(isDark())); if (field) field.recolor(); }
@@ -344,8 +355,31 @@
     update();
   }
 
-  $("lang-btn").addEventListener("click", function () { lang = lang === "ko" ? "en" : "ko"; save("lang", lang); render(); if (field) field.word("X"); });
+  var BLOCKS = ".hero, .work, .split, .case-head, .case-numbers, .chapter, .chapter .prose > *";
+  function setLang(next) { // the page is built again, so the block the reader was at goes back to the same height
+    var at = -1, top = 0;
+    Array.prototype.forEach.call(document.querySelectorAll(BLOCKS), function (n, i) {
+      var y = n.getBoundingClientRect().top;
+      if (y <= 100) { at = i; top = y; }
+    });
+    lang = next; save("lang", lang);
+    if (/[?&]lang=/.test(location.search)) { // otherwise a reload would undo the choice
+      try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&]lang=)\w*/, "$1" + lang) + location.hash); } catch (e) {}
+    }
+    render();
+    if (field) field.word("X");
+    var block = document.querySelectorAll(BLOCKS)[at];
+    function hold() { window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: "instant" }); }
+    if (block && window.scrollY > 0) { hold(); requestAnimationFrame(function () { requestAnimationFrame(hold); }); } // again once flow() has its layout
+  }
+  $("lang-btn").addEventListener("click", function () { setLang(lang === "ko" ? "en" : "ko"); });
   $("theme-btn").addEventListener("click", function () { var v = isDark() ? "light" : "dark"; root.setAttribute("data-theme", v); save("theme", v); syncTheme(); });
+  window.addEventListener("pageshow", function (e) { // "Back" can restore this page as it was: take over what was chosen since
+    if (!e.persisted) return;
+    var l = saved("lang"), v = saved("theme");
+    if (v && v !== root.getAttribute("data-theme")) { root.setAttribute("data-theme", v); syncTheme(); }
+    if ((l === "ko" || l === "en") && l !== lang) setLang(l);
+  });
   $("year").textContent = new Date().getFullYear();
   render();
   if (PAGE === "home") {
@@ -354,7 +388,11 @@
       field = window.DenoiseField($("cloud"), function (v) { slider.value = v; });
       slider.addEventListener("input", function () { field.noise(Number(slider.value)); });
       field.start(!EDITOR);
-      if (document.fonts && document.fonts.load) document.fonts.load('800 40px "Pretendard Variable"', "X").then(field.refont);
+      if (document.fonts && document.fonts.load) { // the web font loads without holding up the page, so draw the word again when it is there
+        var css = document.querySelector('link[href*="pretendard"]'), redraw = function () { document.fonts.load('800 40px "Pretendard Variable"', "X").then(field.refont); };
+        redraw();
+        if (css) css.addEventListener("load", redraw);
+      }
     }
     spy();
   }

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>거울 방향을 더 정확히 알면 3D 복원도 좋아질까? | son2240</title>
   <!-- 검색 로봇과 링크 미리보기(카카오톡, Slack)는 content.js가 아니라 아래 고정값을 읽습니다. 제목이나 요약을 바꾸면 여기도 고칩니다. -->
-  <meta name="description" content="거울에 비친 모습을 두 번째 카메라로 쓰면 사진 한 장으로 3D를 복원할 수 있습니다. 거울의 방향을 더 정확하게 구하는 방법을 만들었지만 3D 결과는 나아지지 않았고, 그 이유를 실험으로 확인했습니다.">
+  <meta name="description" content="거울에 비친 모습을 두 번째 카메라로 쓰면 사진 한 장으로 3D를 복원할 수 있습니다. 거울의 방향을 구하는 새 방법은 16장면 중 9장면에서 더 정확했지만 3D 결과는 나아지지 않았습니다. 정답 방향을 넣어도 마찬가지였습니다.">
   <link rel="canonical" href="https://son2240.github.io/projects/mirror-plane/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="son2240">
   <meta property="og:url" content="https://son2240.github.io/projects/mirror-plane/">
   <meta property="og:title" content="거울 방향을 더 정확히 알면 3D 복원도 좋아질까? | son2240">
-  <meta property="og:description" content="거울에 비친 모습을 두 번째 카메라로 쓰면 사진 한 장으로 3D를 복원할 수 있습니다. 거울의 방향을 더 정확하게 구하는 방법을 만들었지만 3D 결과는 나아지지 않았고, 그 이유를 실험으로 확인했습니다.">
+  <meta property="og:description" content="거울에 비친 모습을 두 번째 카메라로 쓰면 사진 한 장으로 3D를 복원할 수 있습니다. 거울의 방향을 구하는 새 방법은 16장면 중 9장면에서 더 정확했지만 3D 결과는 나아지지 않았습니다. 정답 방향을 넣어도 마찬가지였습니다.">
   <meta property="og:image" content="https://son2240.github.io/assets/img/mirror-vanishing-point.jpg">
   <meta property="og:image:alt" content="거울이 있는 거실. 실제 물체와 거울에 비친 모습을 이은 초록 선들이 사진 왼쪽 바깥의 한 점에서 만난다. 빨간 선은 걸러 낸 틀린 짝이다.">
   <meta property="og:locale" content="ko_KR">
@@ -20,17 +20,22 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f3fe0'/><path d='M10 9l12 14M22 9L10 23' stroke='white' stroke-width='3.6' stroke-linecap='round'/></svg>">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 글꼴은 화면을 막지 않고 불러옵니다. 글꼴 서버가 느려도 글이 바로 보입니다. -->
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>main, .nav, .controls, .site-footer { display: none; }</style></noscript>
   <link rel="stylesheet" href="../../assets/style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Does a more accurate mirror plane improve 3D reconstruction?", "alternateName": "거울 방향을 더 정확히 알면 3D 복원도 좋아질까?", "description": "Treat a mirror reflection as a second camera and one photo is enough to rebuild a scene in 3D. I found a more accurate way to locate the mirror, yet the 3D result didn't improve, and I ran experiments to find out why.", "url": "https://son2240.github.io/projects/mirror-plane/", "author": {"@id": "https://son2240.github.io/#person", "@type": "Person", "name": "son2240", "url": "https://son2240.github.io/"}, "keywords": ["Python", "PyTorch", "OpenCV", "DUSt3R", "RANSAC"], "inLanguage": ["ko", "en"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Does a more accurate mirror plane improve 3D reconstruction?", "alternateName": "거울 방향을 더 정확히 알면 3D 복원도 좋아질까?", "description": "Treat a mirror reflection as a second camera and one photo is enough to rebuild a scene in 3D. My new way to find the mirror's direction was more accurate in 9 of 16 scenes, yet the 3D result didn't improve. Even the true direction didn't help.", "url": "https://son2240.github.io/projects/mirror-plane/", "author": {"@id": "https://son2240.github.io/#person", "@type": "Person", "name": "son2240", "url": "https://son2240.github.io/"}, "keywords": ["Python", "PyTorch", "OpenCV", "DUSt3R", "RANSAC"], "inLanguage": ["ko", "en"]}</script>
   <script>
-    // 첫 화면이 깜빡이지 않도록 저장된 테마와 언어를 먼저 적용합니다. 주소 뒤에 ?lang=en 을 붙이면 영어로 열립니다.
-    try {
-      var d = document.documentElement, t = localStorage.getItem("theme"), q = (location.search.match(/[?&]lang=(ko|en)\b/) || [])[1];
+    // 첫 화면이 깜빡이지 않도록 테마와 언어를 먼저 정합니다. 언어는 주소의 ?lang=ko 나 ?lang=en, 지난번에 고른 언어, 브라우저 언어 순서로 봅니다.
+    // 브라우저 언어 목록에 한국어가 있으면 한국어로, 없으면 영어로 엽니다.
+    (function () {
+      var d = document.documentElement, q = (location.search.match(/[?&]lang=(ko|en)\b/) || [])[1], l, t;
+      try { if (q) localStorage.setItem("lang", q); l = localStorage.getItem("lang"); t = localStorage.getItem("theme"); } catch (e) {}
+      l = q || l;
+      if (l !== "ko" && l !== "en") l = (navigator.languages || [navigator.language || "ko"]).some(function (x) { return /^ko\b/i.test(x); }) ? "ko" : "en";
+      d.lang = l;
       if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
-      if (q) localStorage.setItem("lang", q);
-      var l = q || localStorage.getItem("lang"); if (l === "ko" || l === "en") d.lang = l;
-    } catch (e) {}
+    })();
   </script>
 </head>
 <body data-page="case" data-project="mirror-plane" data-root="../../">
@@ -44,11 +49,11 @@
       </div>
     </div>
   </header>
+  <noscript><p class="wrap">이 사이트는 JavaScript로 내용을 표시합니다. JavaScript를 켜 주세요. 공개한 코드는 <a href="https://github.com/son2240">GitHub</a>에 있습니다.<br><span lang="en">This site needs JavaScript to show its content. The published code is on <a href="https://github.com/son2240">GitHub</a>.</span></p></noscript>
 
   <main id="main" class="wrap"><article id="case"></article></main>
 
   <footer class="site-footer"><div class="wrap"><span>© <span id="year"></span> <span id="foot-name"></span></span><span data-i18n="footer">직접 만든 사이트 편집기로 관리합니다</span></div></footer>
-  <noscript><p class="wrap">이 사이트는 JavaScript로 내용을 표시합니다. JavaScript를 켜거나 <a href="https://github.com/son2240">GitHub</a>에서 프로젝트를 볼 수 있습니다. This page needs JavaScript. The projects are also on <a href="https://github.com/son2240">GitHub</a>.</p></noscript>
   <script src="../../content.js"></script>
   <script src="../../assets/main.js"></script>
 </body>

@@ -3,34 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI | son2240</title>
+  <title>LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI | son2240</title>
   <!-- 검색 로봇과 링크 미리보기(카카오톡, Slack)는 content.js가 아니라 아래 고정값을 읽습니다. 제목이나 요약을 바꾸면 여기도 고칩니다. -->
-  <meta name="description" content="카메라가 15초마다 사진을 찍으면 VLM이 안전 규칙을 하나씩 확인하고, 어긴 규칙을 안경에 카드로 띄웁니다. 모델을 따로 학습시키지 않아서 규칙 문장만 고치면 됩니다.">
+  <meta name="description" content="카메라가 15초마다 사진을 찍으면 이미지를 이해하는 AI(VLM)가 안전 규칙을 하나씩 확인하고, 어긴 규칙을 안경에 카드로 띄웁니다. 규칙이 바뀌어도 모델을 다시 학습시키지 않습니다.">
   <link rel="canonical" href="https://son2240.github.io/projects/safety-lens/">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="son2240">
   <meta property="og:url" content="https://son2240.github.io/projects/safety-lens/">
-  <meta property="og:title" content="LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI | son2240">
-  <meta property="og:description" content="카메라가 15초마다 사진을 찍으면 VLM이 안전 규칙을 하나씩 확인하고, 어긴 규칙을 안경에 카드로 띄웁니다. 모델을 따로 학습시키지 않아서 규칙 문장만 고치면 됩니다.">
+  <meta property="og:title" content="LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI | son2240">
+  <meta property="og:description" content="카메라가 15초마다 사진을 찍으면 이미지를 이해하는 AI(VLM)가 안전 규칙을 하나씩 확인하고, 어긴 규칙을 안경에 카드로 띄웁니다. 규칙이 바뀌어도 모델을 다시 학습시키지 않습니다.">
   <meta property="og:image" content="https://son2240.github.io/assets/og-image.png">
-  <meta property="og:image:alt" content="LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI">
+  <meta property="og:image:alt" content="LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231f3fe0'/><path d='M10 9l12 14M22 9L10 23' stroke='white' stroke-width='3.6' stroke-linecap='round'/></svg>">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <!-- 글꼴은 화면을 막지 않고 불러옵니다. 글꼴 서버가 느려도 글이 바로 보입니다. -->
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>main, .nav, .controls, .site-footer { display: none; }</style></noscript>
   <link rel="stylesheet" href="../../assets/style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "LENS: AI that flags safety violations on smart glasses", "alternateName": "LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI", "description": "A camera takes a photo every 15 seconds, a vision-language model checks it against each safety rule, and any violation appears as a card on the glasses. Nothing is trained, so changing a rule means editing a sentence.", "url": "https://son2240.github.io/projects/safety-lens/", "author": {"@id": "https://son2240.github.io/#person", "@type": "Person", "name": "son2240", "url": "https://son2240.github.io/"}, "keywords": ["Python", "VLM", "Jetson", "RealSense", "MQTT", "Android"], "inLanguage": ["ko", "en"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "LENS: AI that flags safety violations on smart glasses", "alternateName": "LENS: 안전 규칙 위반을 스마트 글래스로 알려 주는 AI", "description": "A camera takes a photo every 15 seconds, an AI model that understands images (a vision-language model, or VLM) checks it against each safety rule, and any violation appears as a card on the glasses. Changing a rule needs no retraining.", "url": "https://son2240.github.io/projects/safety-lens/", "author": {"@id": "https://son2240.github.io/#person", "@type": "Person", "name": "son2240", "url": "https://son2240.github.io/"}, "keywords": ["Python", "VLM", "Jetson", "RealSense", "MQTT", "Android"], "inLanguage": ["ko", "en"]}</script>
   <script>
-    // 첫 화면이 깜빡이지 않도록 저장된 테마와 언어를 먼저 적용합니다. 주소 뒤에 ?lang=en 을 붙이면 영어로 열립니다.
-    try {
-      var d = document.documentElement, t = localStorage.getItem("theme"), q = (location.search.match(/[?&]lang=(ko|en)\b/) || [])[1];
+    // 첫 화면이 깜빡이지 않도록 테마와 언어를 먼저 정합니다. 언어는 주소의 ?lang=ko 나 ?lang=en, 지난번에 고른 언어, 브라우저 언어 순서로 봅니다.
+    // 브라우저 언어 목록에 한국어가 있으면 한국어로, 없으면 영어로 엽니다.
+    (function () {
+      var d = document.documentElement, q = (location.search.match(/[?&]lang=(ko|en)\b/) || [])[1], l, t;
+      try { if (q) localStorage.setItem("lang", q); l = localStorage.getItem("lang"); t = localStorage.getItem("theme"); } catch (e) {}
+      l = q || l;
+      if (l !== "ko" && l !== "en") l = (navigator.languages || [navigator.language || "ko"]).some(function (x) { return /^ko\b/i.test(x); }) ? "ko" : "en";
+      d.lang = l;
       if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
-      if (q) localStorage.setItem("lang", q);
-      var l = q || localStorage.getItem("lang"); if (l === "ko" || l === "en") d.lang = l;
-    } catch (e) {}
+    })();
   </script>
 </head>
 <body data-page="case" data-project="safety-lens" data-root="../../">
@@ -44,11 +49,11 @@
       </div>
     </div>
   </header>
+  <noscript><p class="wrap">이 사이트는 JavaScript로 내용을 표시합니다. JavaScript를 켜 주세요. 공개한 코드는 <a href="https://github.com/son2240">GitHub</a>에 있습니다.<br><span lang="en">This site needs JavaScript to show its content. The published code is on <a href="https://github.com/son2240">GitHub</a>.</span></p></noscript>
 
   <main id="main" class="wrap"><article id="case"></article></main>
 
   <footer class="site-footer"><div class="wrap"><span>© <span id="year"></span> <span id="foot-name"></span></span><span data-i18n="footer">직접 만든 사이트 편집기로 관리합니다</span></div></footer>
-  <noscript><p class="wrap">이 사이트는 JavaScript로 내용을 표시합니다. JavaScript를 켜거나 <a href="https://github.com/son2240">GitHub</a>에서 프로젝트를 볼 수 있습니다. This page needs JavaScript. The projects are also on <a href="https://github.com/son2240">GitHub</a>.</p></noscript>
   <script src="../../content.js"></script>
   <script src="../../assets/main.js"></script>
 </body>

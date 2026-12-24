@@ -1,5 +1,6 @@
 // Checks the site without a browser: node tools/check.mjs
-// content.js parses as strict JSON, every text has Korean and English, every file and page it names exists.
+// content.js parses as strict JSON, every text has Korean and English, every file and page it names exists,
+// and the <head> of each project page says what content.js says (link previews and search robots read only the head).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,13 +26,31 @@ const site = JSON.parse(source.slice(source.indexOf("=", start) + 1).trim().repl
   for (const [key, child] of Object.entries(value)) walk(child, path ? `${path}.${key}` : key);
 })(site, "");
 
+const FIGURES = ["image", "flow", "interval", "dumbbell", "hud"];
+const korean = (v) => String((v && v.ko) || "").replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ");
+site.projects.forEach((p, i) => {
+  for (const key of ["slug", "kind", "title", "summary"]) if (!(typeof p[key] === "string" ? p[key] : korean(p[key]))) problems.push(`projects.${i}.${key} is missing`);
+  for (const f of [p.cover, ...(p.story || []).map((c) => c.figure)]) if (f && !FIGURES.includes(f.type)) problems.push(`projects.${i}: unknown figure type "${f.type}" (use ${FIGURES.join(", ")})`);
+});
+const cv = site.profile.cv;
+if (cv && !/^https?:/.test(cv) && !existsSync(join(root, cv))) problems.push(`profile.cv: ${cv} does not exist`);
+
 const slugs = site.projects.map((p) => p.slug);
 if (new Set(slugs).size !== slugs.length) problems.push("projects: two projects share a slug");
 const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
 for (const slug of slugs) {
   const page = join(root, "projects", slug, "index.html");
   if (!existsSync(page)) { problems.push(`projects/${slug}/index.html is missing`); continue; }
-  if (!readFileSync(page, "utf8").includes(`data-project="${slug}"`)) problems.push(`projects/${slug}/index.html shows another project`);
+  const html = readFileSync(page, "utf8"), project = site.projects.find((p) => p.slug === slug);
+  const read = (re) => ((html.match(re) || [])[1] || "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const address = `https://son2240.github.io/projects/${slug}/`, title = `${korean(project.title)} | son2240`, summary = korean(project.summary);
+  for (const [what, found, wanted] of [
+    ["<title>", read(/<title>(.*?)<\/title>/), title], ["og:title", read(/property="og:title" content="(.*?)"/), title],
+    ["description", read(/name="description" content="(.*?)"/), summary], ["og:description", read(/property="og:description" content="(.*?)"/), summary],
+    ["canonical", read(/rel="canonical" href="(.*?)"/), address], ["og:url", read(/property="og:url" content="(.*?)"/), address],
+    ["JSON-LD url", read(/<script type="application\/ld\+json">.*?"url": "(.*?)"/s), address]
+  ]) if (found !== wanted) problems.push(`projects/${slug}/index.html: ${what} should be "${wanted}"`);
+  if (!html.includes(`data-project="${slug}"`)) problems.push(`projects/${slug}/index.html shows another project`);
   if (!sitemap.includes(`/projects/${slug}/`)) problems.push(`sitemap.xml: /projects/${slug}/ is missing`);
 }
 for (const dir of readdirSync(join(root, "projects"))) if (!slugs.includes(dir)) problems.push(`projects/${dir}/ has no project in content.js`);
