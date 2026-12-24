@@ -1,0 +1,13 @@
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/check.mjs
+      - run: node --check assets/main.js && node --check assets/hero.js

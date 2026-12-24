@@ -1,79 +1,59 @@
-# son2240 포트폴리오 사이트
+# son2240.github.io
 
-빌드 없는 정적 사이트(HTML · CSS · JS)이고 GitHub Pages로 배포합니다.
-주소: https://son2240.github.io (배포 뒤)
+[![check](https://github.com/son2240/son2240.github.io/actions/workflows/check.yml/badge.svg)](https://github.com/son2240/son2240.github.io/actions/workflows/check.yml)
 
-## 가장 쉬운 수정 방법: 사이트 편집기
+AI로 다른 분야의 문제를 푸는 연구와 도구를 소개하는 사이트입니다. HTML, CSS, JavaScript만 쓰고 빌드 과정이 없습니다.
 
-이 사이트는 직접 만든 [사이트 편집기](https://github.com/son2240/site-editor)로 고칩니다. 편집기에서 이 폴더를 **열기**로 열고, 페이지를 클릭해 고친 뒤 **공개하기…**에서 바뀐 내용을 확인하고 올립니다. 아래는 파일을 직접 고칠 때의 안내입니다.
+**https://son2240.github.io** (영어: https://son2240.github.io/?lang=en)
 
-## 파일 구성
+![첫 화면. AI for X라는 글자 옆에서 점들이 모여 X를 만든다](assets/og-image.png)
 
-| 파일 | 내용 |
+첫 화면의 점들은 확산 모델(DDPM)의 식 `x_t = √ᾱ_t · x_0 + √(1−ᾱ_t) · ε`대로 움직입니다. 구현은 [`assets/hero.js`](assets/hero.js)에 있습니다.
+
+## 내용 고치기
+
+글은 전부 [`content.js`](content.js) 한 곳에 있습니다. [사이트 편집기](https://github.com/son2240/site-editor)로 이 폴더를 열어 클릭해서 고치거나, 파일을 직접 고칩니다.
+
+- 글은 `{ "ko": "한국어", "en": "English" }`로 두 언어를 함께 씁니다. 한쪽이 비어 있으면 다른 쪽을 보여 줍니다.
+- 이력서는 `assets/cv.pdf`로 넣고 `profile.cv`에 `"assets/cv.pdf"`를 적으면 링크가 생깁니다.
+- 제목이나 요약을 바꾸면 그 페이지 `<head>`의 `title`, `description`, `og:` 값도 함께 고칩니다. 링크 미리보기와 검색 로봇은 `content.js`를 읽지 않습니다.
+
+### 프로젝트 하나의 구조
+
+| 칸 | 쓰이는 곳 |
 |---|---|
-| `content.js` | **사이트 글은 전부 여기에 있습니다.** 이름, 소개, 프로젝트, 기술, 이력, 연락처 |
-| `index.html` | 페이지 뼈대 (보통 고칠 일 없음) |
-| `assets/style.css` | 디자인 (색은 맨 위 `:root` 토큰) |
-| `assets/main.js` | 화면 그리기, 언어 전환(KO/EN), 다크 모드 |
-| `assets/demo.js` | 디자인 확인용 가짜 예시. 주소 뒤에 `?demo`를 붙였을 때만 보입니다 |
-| `assets/og-image.png` | 링크를 공유할 때 보이는 미리보기 그림 (1200×630) |
-| `assets/img/` | 프로젝트 카드 그림. 편집기의 **이미지 올리기**로 넣은 그림도 여기에 저장됩니다 |
-| `404.html` | 없는 주소로 들어왔을 때 보이는 페이지. 어느 주소에서나 보이도록 스타일이 파일 안에 있습니다 |
+| `slug` | 상세 페이지 주소. `projects/<slug>/index.html`이 있어야 합니다 |
+| `x` | 첫 화면에서 X 자리에 넣을 말 (선택) |
+| `kind` | 첫 화면의 묶음 제목 (연구, 도구) |
+| `title`, `summary`, `cover`, `metrics`, `links` | 첫 화면과 상세 페이지 |
+| `problem`, `story`, `role`, `tags`, `period` | 상세 페이지 |
 
-- 글은 `{ ko: "한국어", en: "English" }` 형태로 두 언어를 함께 씁니다. 한쪽이 비어 있으면 다른 언어 글이 대신 보입니다.
-- 배열이 비어 있는 섹션(`projects: []` 등)은 메뉴와 함께 자동으로 숨겨집니다.
-- 이력서 PDF는 `assets/cv.pdf`로 넣고 `profile.cv: "assets/cv.pdf"`로 지정합니다. 비워 두면 버튼이 숨겨집니다.
-- 그림 경로는 `assets/img/photo.jpg`처럼 `/` 없이 씁니다 (`profile.photo.src`, 프로젝트의 `image.src`). 편집기로 올리면 이렇게 들어갑니다.
-- `about.facts`와 `timeline` 항목에 `href`를 넣으면 그 글이 링크가 됩니다.
-- 편집기로 저장하면 `content.js`는 편집기의 머리 주석과 JSON 형식으로 다시 쓰입니다. 손으로 단 주석은 지워지므로 설명은 이 README에 적습니다.
-- 이름을 바꾸면 `content.js`의 `profile.name`과 함께 `index.html` `<head>`의 `<title>`, `description`, `og:title`, `og:description`도 고칩니다. 링크 미리보기(카카오톡·Slack 등)는 JavaScript를 실행하지 않아 `content.js`를 읽지 못합니다.
+그림(`cover`, `story[].figure`)은 다섯 가지입니다.
 
-## 프로젝트 추가
+| `type` | 무엇 |
+|---|---|
+| `image` | 사진이나 화면. `src`, `alt`, `w`, `h` |
+| `flow` | 단계가 이어지는 그림. `steps`마다 `label`, `note`, 멈출 수 있는 지점이면 `stop` |
+| `interval` | 차이와 신뢰구간. `rows`마다 `value`, `lo`, `hi` |
+| `dumbbell` | 두 방법을 줄마다 비교 (로그 눈금) |
+| `hud` | LENS 안경 화면 |
 
-`content.js`의 `projects: [ ... ]` 안에 아래 형식으로 넣습니다. 필요 없는 칸은 지우면 됩니다.
+새 프로젝트를 만들 때는 `projects/`의 폴더 하나를 복사해 `data-project`와 `<head>`를 고치고, `sitemap.xml`에 주소를 더합니다.
 
-```js
-{
-  featured: true,                                   // 가로 전체 폭 대표 카드 (선택)
-  kind: { ko: "연구", en: "Research" },             // 분류 — 2개 이상이면 필터 버튼이 생김
-  period: "2026.03 – 2026.06",
-  title: { ko: "제목", en: "Title" },
-  summary: { ko: "한두 문장 요약", en: "..." },
-  problem: { ko: "어떤 문제를 풀었나", en: "..." },
-  role: [{ ko: "내가 한 일 1", en: "..." }, { ko: "내가 한 일 2", en: "..." }],
-  metrics: [{ value: "0.998", label: { ko: "점수", en: "Score" } }],
-  links: [{ href: "https://...", label: { ko: "코드", en: "Code" } }],   // 공개 링크만 넣기
-  image: { src: "assets/img/project.jpg", alt: { ko: "그림 설명", en: "..." } },   // 카드 위 그림 (선택, 일반 카드 16:9 · 대표 카드 21:9로 잘림)
-  tags: ["Python", "PyTorch"]
-}
-```
-
-`assets/demo.js`에 형식 예시가 모두 들어 있습니다.
-
-## 로컬 미리보기
-
-이 저장소 폴더(이 README가 있는 곳)에서 실행합니다. macOS·Linux에서는 `python3`을 씁니다.
+## 확인하기
 
 ```bash
-python -m http.server 8765
+python3 -m http.server 8765
 ```
-
-브라우저에서 <http://localhost:8765>를 엽니다. 예시 카드는 <http://localhost:8765/?demo>에서 봅니다.
-
-## 다시 배포
-
-사이트 편집기의 **공개하기…**가 이 과정을 대신합니다. 직접 할 때는 이 저장소 폴더에서 실행합니다.
 
 ```bash
-git add -A
-git commit -m "Update portfolio"
-git push
+node tools/check.mjs
 ```
 
-`main` 브랜치에 push하면 1~2분 뒤 사이트에 반영됩니다.
-배포 상태 확인: `gh api repos/son2240/son2240.github.io/pages/builds/latest --jq .status`
+첫 줄은 http://localhost:8765 에서 사이트를 엽니다. 둘째 줄은 `content.js`의 형식, 빠진 번역, 없는 파일과 페이지를 찾습니다. push할 때마다 GitHub Actions에서도 돌아갑니다.
 
-## 주의
+## 배포
 
-- 이 저장소는 **공개**입니다. 비공개 저장소 링크, 학번, 전화번호, 비밀값은 넣지 않습니다.
-- `.gitignore`가 `.env`, 키 파일, 개인 메모(`private/`)를 막아 둡니다.
+`main`에 push하면 1~2분 뒤 반영됩니다. 사이트 편집기의 **공개하기**가 같은 일을 합니다.
+
+이 저장소는 공개입니다. 비공개 저장소 링크, 학번, 전화번호, 비밀값은 넣지 않습니다.

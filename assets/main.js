@@ -1,75 +1,54 @@
+/* Renders content.js. One script for the home page (<body data-page="home">) and the case studies
+   (<body data-page="case" data-project="slug" data-root="../../">). No build step, no dependencies. */
 (function () {
   "use strict";
 
   var UI = {
     ko: {
-      skip: "본문으로 건너뛰기", nav_about: "소개", nav_projects: "프로젝트", nav_skills: "기술",
-      nav_timeline: "이력", nav_contact: "연락",
-      projects_sub: "문제 · 내 역할 · 결과 중심으로 정리했습니다.",
-      contact_text: "채용 · 연구 · 협업 제안은 이메일로 편하게 연락 주세요.",
-      footer: "GitHub Pages로 호스팅", all: "전체",
-      problem: "문제", role: "내 역할", result: "결과", demo: "링크", more: "문제와 내 역할",
-      email: "이메일 보내기", github: "GitHub", cv: "이력서 (PDF)", linkedin: "LinkedIn",
-      see_projects: "프로젝트 보기", lang_aria: "Switch to English", theme_aria: "다크 모드",
-      nav_aria: "섹션", filters_aria: "분류"
+      skip: "본문으로 건너뛰기", nav_projects: "프로젝트", nav_about: "소개", nav_skills: "기술", nav_timeline: "이력", nav_contact: "연락",
+      nav_aria: "페이지 안 이동", more: "자세히 보기", back: "모든 프로젝트", problem: "문제", role: "맡은 일", numbers: "주요 수치",
+      period: "기간", tech: "기술", links: "링크", next: "다음 프로젝트", email: "이메일", cv: "이력서 (PDF)",
+      noise: "노이즈", targets: "X에 넣을 분야", field_note: "점들은 확산 모델의 실제 식대로 움직입니다. 노이즈를 직접 조절해 보세요.",
+      contact_text: "연구, 협업, 채용 이야기는 이메일이 가장 빠릅니다.", footer: "직접 만든 사이트 편집기로 관리합니다",
+      scene: "장면", compare: "비교", diff: "차이 (95% 구간)", failed: "10° 넘게 틀림",
+      lang_aria: "Switch to English", theme_aria: "다크 모드", title: "AI for X"
     },
     en: {
-      skip: "Skip to content", nav_about: "About", nav_projects: "Projects", nav_skills: "Skills",
-      nav_timeline: "Experience", nav_contact: "Contact",
-      projects_sub: "Each project is framed by the problem, my role, and the outcome.",
-      contact_text: "For hiring, research, or collaboration, feel free to reach out by email.",
-      footer: "Hosted on GitHub Pages", all: "All",
-      problem: "Problem", role: "My role", result: "Outcome", demo: "Link", more: "Problem & my role",
-      email: "Send email", github: "GitHub", cv: "Resume (PDF)", linkedin: "LinkedIn",
-      see_projects: "See projects", lang_aria: "한국어로 보기", theme_aria: "Dark mode",
-      nav_aria: "Sections", filters_aria: "Category"
+      skip: "Skip to content", nav_projects: "Projects", nav_about: "About", nav_skills: "Skills", nav_timeline: "Timeline", nav_contact: "Contact",
+      nav_aria: "On this page", more: "Read the case study", back: "All projects", problem: "The problem", role: "My part", numbers: "Key numbers",
+      period: "Period", tech: "Built with", links: "Links", next: "Next project", email: "Email", cv: "Resume (PDF)",
+      noise: "Noise", targets: "Choose a field for X", field_note: "The dots follow the real diffusion equation. Try changing the noise.",
+      contact_text: "For research, collaboration or hiring, email is the fastest way to reach me.", footer: "Maintained with my own site editor",
+      scene: "Scene", compare: "Comparison", diff: "Difference (95% interval)", failed: "Off by more than 10°",
+      lang_aria: "한국어로 보기", theme_aria: "Dark mode", title: "AI for X"
     }
   };
 
-  var S = window.SITE || {};
-  if (/[?&]demo\b/.test(location.search) && window.SITE_DEMO) {
-    for (var key in window.SITE_DEMO) S[key] = window.SITE_DEMO[key];
-  }
-  var lang = document.documentElement.lang === "en" ? "en" : "ko";
-  var filter = "all";
-  var openMore = {}; // project index -> fold-out open, kept across re-renders
-  // The site editor's preview adds <style id="__se_live">: there, folded parts stay open so every text can be click-edited.
-  var EDITOR = !!document.getElementById("__se_live");
+  var S = window.SITE || {}, root = document.documentElement, body = document.body;
+  var PAGE = body.getAttribute("data-page") || "home", ROOT = body.getAttribute("data-root") || "";
+  // The site editor's preview adds <style id="__se_live">; there the page stays still and links point at files.
+  var EDITOR = !!document.getElementById("__se_live"), FILES = EDITOR || location.protocol === "file:";
+  var lang = root.lang === "en" ? "en" : "ko", field = null;
 
-  // Small button icons (Feather icons, MIT; GitHub mark from Octicons, MIT). Fixed strings, never content.
-  var ICONS = {
-    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
-    github: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
-    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
-    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>'
-  };
-
-  // Content value -> string: { ko, en } picks the page language (falling back to the other one),
-  // plain strings and numbers (e.g. "num": 56) are shown as they are.
-  function t(v) {
+  /* ---------- helpers ---------- */
+  function ui(k) { return UI[lang][k]; }
+  function t(v) { // { ko, en } -> page language, falling back to the other one; numbers and strings as they are
     if (v == null) return "";
     if (typeof v === "object") v = v[lang] || v.ko || v.en || "";
     return String(v);
   }
-  function plain(v) { // text only, for places that cannot show markup (page title, alt text, filter chips)
-    var s = t(v);
-    if (!/<[a-z]/i.test(s)) return s;
-    var d = document.createElement("div"); d.appendChild(safe(s)); return d.textContent;
-  }
+  function $(id) { return document.getElementById(id); }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
-    if (attrs) for (var a in attrs) {
-      if (a === "text") n.textContent = attrs[a];
-      else if (a === "class") n.className = attrs[a];
-      else n.setAttribute(a, attrs[a]);
+    for (var a in attrs || {}) {
+      if (a === "text") n.textContent = attrs[a]; else if (a === "class") n.className = attrs[a]; else n.setAttribute(a, attrs[a]);
     }
     (kids || []).forEach(function (k) { if (k) n.appendChild(typeof k === "string" ? document.createTextNode(k) : k); });
     return n;
   }
-  // Rich text: content strings may carry a few inline tags (bold, italic, styled spans)
-  // written by the site editor. Only this allow-list survives; everything else becomes text.
-  var RICH_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, SPAN: 1, SMALL: 1, MARK: 1, A: 1 };
+  // Content may carry a few inline tags written by the site editor. Only this list survives; the rest becomes text.
+  var RICH = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, SPAN: 1, SMALL: 1, MARK: 1, A: 1 };
   var RICH_CSS = /^(font-size|font-family|font-weight|font-style|color|background-color|text-decoration|letter-spacing)$/;
   function safe(html) {
     var tpl = document.createElement("template");
@@ -77,324 +56,303 @@
     (function walk(node) {
       Array.prototype.slice.call(node.childNodes).forEach(function (c) {
         if (c.nodeType === 3) return;
-        if (c.nodeType !== 1 || !RICH_TAGS[c.tagName]) { node.replaceChild(document.createTextNode(c.textContent), c); return; }
+        if (c.nodeType !== 1 || !RICH[c.tagName]) { node.replaceChild(document.createTextNode(c.textContent), c); return; }
         Array.prototype.slice.call(c.attributes).forEach(function (a) {
           if (a.name === "style") {
             var keep = a.value.split(";").filter(function (d) {
-              var k = d.split(":")[0].trim().toLowerCase();
-              return RICH_CSS.test(k) && !/url\(|expression/i.test(d);
+              return RICH_CSS.test(d.split(":")[0].trim().toLowerCase()) && !/url\(|expression/i.test(d);
             }).join(";");
             if (keep) c.setAttribute("style", keep); else c.removeAttribute("style");
-          } else if (!(c.tagName === "A" && a.name === "href" && /^(https?:|mailto:)/i.test(a.value))) {
-            c.removeAttribute(a.name);
-          }
+          } else if (!(c.tagName === "A" && a.name === "href" && /^(https?:|mailto:)/i.test(a.value))) c.removeAttribute(a.name);
         });
         walk(c);
       });
     })(tpl.content);
     return tpl.content;
   }
-  // bind(): put a content value into a node and mark where it came from (data-se-path),
-  // so the visual editor can write in-place edits back to content.js.
+  function plain(v) {
+    var s = t(v);
+    if (!/<[a-z]/i.test(s)) return s;
+    var d = document.createElement("div"); d.appendChild(safe(s)); return d.textContent;
+  }
+  // bind(): show a content value and record where it came from, so the site editor can write edits back to content.js
   function bind(n, v, path) {
     var s = t(v);
-    if (/<[a-z]/i.test(s)) { clear(n); n.appendChild(safe(s)); } else n.textContent = s;
+    if (/<[a-z]/i.test(s)) clear(n).appendChild(safe(s)); else n.textContent = s;
     if (path) n.setAttribute("data-se-path", path);
     return n;
   }
   function item(n, list, i) { n.setAttribute("data-se-list", list); n.setAttribute("data-se-index", String(i)); return n; }
-  function $(id) { return document.getElementById(id); }
-  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
-  // an empty section disappears together with its links in both section lists (header and side)
-  function show(id, on) {
-    $(id).hidden = !on;
-    document.querySelectorAll('.nav a[href="#' + id + '"], .side-nav a[href="#' + id + '"]').forEach(function (a) { a.hidden = !on; });
-  }
-  function icon(name) { var s = el("span", { class: "ico", "aria-hidden": "true" }); s.innerHTML = ICONS[name]; return s; }
-  function link(href, label, cls, ic) {
-    var ext = /^https?:/.test(href);
-    var n = el("a", { href: href, class: cls == null ? "btn" : cls });
-    if (ic) n.appendChild(icon(ic));
-    if (label) n.appendChild(document.createTextNode(label));
-    if (ext) { n.target = "_blank"; n.rel = "noopener"; }
+  function url(p) { return /^(https?:|mailto:|data:|#|\/)/.test(p) ? p : ROOT + p; }
+  function link(href, kids) {
+    var n = el("a", { href: href }, kids);
+    if (/^https?:/.test(href)) { n.target = "_blank"; n.rel = "noopener"; }
     return n;
   }
+  function caseUrl(p) { return ROOT + "projects/" + p.slug + "/" + (FILES ? "index.html" : ""); }
+  function many(list, fn) { return (list || []).map(fn); }
 
-  function renderHero() {
-    var p = S.profile || {};
-    // Bound to profile.name (not plain text), so a click-edit in the site editor goes to content.js
-    // instead of index.html, where this script would overwrite it.
-    var name = t(p.name) ? p.name : "son2240";
-    bind($("brand"), name, "profile.name");
-    bind($("foot-name"), name, "profile.name");
-    var av = $("avatar");
-    if (p.photo && p.photo.src) { av.src = p.photo.src; av.alt = plain(p.photo.alt) || plain(name); av.hidden = false; }
-    else av.hidden = true;
-    bind($("eyebrow"), p.eyebrow, "profile.eyebrow");
-    bind($("headline"), p.headline, "profile.headline");
-    bind($("lead"), p.lead, "profile.lead");
-    document.title = plain(name) + " · Portfolio";
-
-    var cta = clear($("cta"));
-    if ((S.projects || []).length) cta.appendChild(link("#projects", UI[lang].see_projects, "btn primary", "down"));
-    if (p.email) cta.appendChild(link("mailto:" + p.email, UI[lang].email, (S.projects || []).length ? "btn" : "btn primary", "mail"));
-    if (p.github) cta.appendChild(link(p.github, UI[lang].github, "btn", "github"));
-    if (p.cv) cta.appendChild(link(p.cv, UI[lang].cv, "btn", "file"));
-
-    var hl = clear($("highlights"));
-    (S.highlights || []).forEach(function (h, i) {
-      hl.appendChild(item(el("div", { class: "hl" }, [bind(el("div", { class: "num" }), h.num, "highlights." + i + ".num"),
-        bind(el("div", { class: "lbl" }), h.label, "highlights." + i + ".label")]), "highlights", i));
+  /* ---------- figures ---------- */
+  function flow(f, P) {
+    var steps = f.steps || [];
+    var ol = el("ol", { class: "flow" }, many(steps, function (s, i) {
+      var Q = P + "steps." + i + ".";
+      return item(el("li", { class: "flow-step" }, [
+        el("span", { class: "flow-node", "aria-hidden": "true" }),
+        el("div", { class: "flow-text" }, [bind(el("b"), s.label, Q + "label"), s.note ? bind(el("span"), s.note, Q + "note") : null]),
+        s.stop ? bind(el("p", { class: "flow-stop" }), s.stop, Q + "stop") : null
+      ]), P + "steps", i);
+    }));
+    ol.style.setProperty("--n", steps.length);
+    // side by side when every step gets enough room, otherwise top to bottom
+    function fit() { ol.classList.toggle("is-row", ol.clientWidth >= steps.length * 108); }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(ol); else setTimeout(fit, 0);
+    return ol;
+  }
+  function picture(f, eager) {
+    var n = el("img", { src: url(t(f.src)), alt: plain(f.alt), loading: eager ? "eager" : "lazy" });
+    if (f.w && f.h) { n.width = f.w; n.height = f.h; } // keeps the page from jumping while it loads
+    return n;
+  }
+  function hud(f, P) { // the LENS glasses screen, drawn like CardView.java: 480 x 480, green on black
+    return el("div", { class: "hud" }, many(f.cards, function (c, i) {
+      var Q = P + "cards." + i + ".", now = "14:0" + (2 + i);
+      var foot = el("p", { class: "hud-foot" }, [el("span", { text: c.idle ? "" : "탭: 확인" }), el("span", { text: now }), el("span", { text: c.idle ? c.idle + " · LENS" : "● LENS" })]);
+      return item(el("div", null, [
+        el("div", { class: "hud-screen" + (c.idle ? " is-idle" : ""), lang: "ko" }, c.idle ? [el("p", { class: "hud-body", text: c.idle }), foot]
+          : [el("div", { class: "hud-card" }, [el("p", { class: "hud-head", text: c.head }), el("p", { class: "hud-body", text: c.body }), el("p", { class: "hud-body", text: c.where }), el("p", { class: "hud-body", text: "→ " + c.action })]), foot]),
+        bind(el("p", { class: "hud-note" }), c.note, Q + "note")]), P + "cards", i);
+    }));
+  }
+  function marks(kids) { return el("div", { class: "plot", "aria-hidden": "true" }, kids); }
+  function mark(cls, left, width) {
+    var n = el("i", { class: cls }); n.style.left = left + "%"; if (width != null) n.style.width = width + "%"; return n;
+  }
+  function axis(ticks, pos, label) {
+    return el("div", { class: "axis", "aria-hidden": "true" }, ticks.map(function (v) {
+      var s = el("span", { text: label(v) }); s.style.left = pos(v) + "%"; return s;
+    }));
+  }
+  // On a narrow page the rows turn into a grid, which makes some browsers forget this is a table. The roles keep it one.
+  function th(cls, text, path, scope) { var n = el("th", { class: cls, scope: scope || "col", role: scope ? "rowheader" : "columnheader" }); return path ? bind(n, text, path) : (n.textContent = text, n); }
+  function td(cls, kids) { return el("td", { class: cls, role: "cell" }, kids); }
+  function tr(cells) { return el("tr", { role: "row" }, cells); }
+  function table(cls, headCells, rows) {
+    return el("div", { class: "plot-wrap" }, [el("table", { class: "plot-table" + cls, role: "table" }, [el("thead", { role: "rowgroup" }, [tr(headCells)]), el("tbody", { role: "rowgroup" }, rows)])]);
+  }
+  function dumbbell(f, P) { // two methods per row on a log scale
+    var lo = Math.log10(f.min), hi = Math.log10(f.max);
+    function pos(v) { return (Math.log10(v) - lo) / (hi - lo) * 100; }
+    var grid = f.ticks.map(function (v) { return ["g", pos(v)]; }).concat([["g limit", pos(f.threshold)]]);
+    var rows = many(f.rows, function (r) {
+      var a = pos(r.a), b = pos(r.b);
+      return tr([
+        th("name", t(r.label), null, "row"),
+        td("plot-cell", [marks(grid.map(function (g) { return mark(g[0], g[1]); }).concat([
+          mark("bar", Math.min(a, b), Math.abs(a - b)), mark("dot base", b), mark("dot" + (r.a > f.threshold ? " over" : ""), a)]))]),
+        td("num", [r.a.toFixed(r.a < 10 ? 2 : 1) + f.unit]), td("num", [r.b.toFixed(2) + f.unit])
+      ]);
     });
-    hl.hidden = !(S.highlights || []).length;
+    var legend = el("p", { class: "legend" }, [
+      el("span", null, [el("i"), bind(el("span"), f.a, P + "a")]), el("span", null, [el("i", { class: "over" }), ui("failed")]),
+      el("span", null, [el("i", { class: "base" }), bind(el("span"), f.b, P + "b")])]);
+    return el("div", null, [legend, table("", [th("name", ui("scene")), td("plot-cell", [axis(f.ticks, pos, function (v) { return v + f.unit; })]), th("num", t(f.a)), th("num", t(f.b))], rows)]);
+  }
+  function signed(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v); } // a true minus sign
+  function interval(f, P) { // a difference with its confidence interval, against zero
+    function pos(v) { return (v - f.min) / (f.max - f.min) * 100; }
+    var rows = many(f.rows, function (r, i) {
+      return tr([
+        th("name", r.label, P + "rows." + i + ".label", "row"),
+        td("plot-cell", [marks(f.ticks.map(function (v) { return mark("g" + (v === 0 ? " zero" : ""), pos(v)); })
+          .concat([mark("bar ci", pos(r.lo), pos(r.hi) - pos(r.lo)), mark("dot", pos(r.value))]))]),
+        td("num", [el("b", { text: signed(r.value) }), " [" + signed(r.lo) + ", " + signed(r.hi) + "]"])
+      ]);
+    });
+    return table(" is-tall", [th("name", ui("compare")), td("plot-cell", [axis(f.ticks, pos, signed)]), th("num", ui("diff"))], rows);
+  }
+  function figure(f, P, cls, eager) {
+    if (!f) return null;
+    var inner = f.type === "flow" ? flow(f, P) : f.type === "hud" ? hud(f, P) : f.type === "dumbbell" ? dumbbell(f, P) : f.type === "interval" ? interval(f, P)
+      : f.src ? picture(f, eager) : null;
+    if (!inner) return null;
+    return el("figure", { class: cls || "" }, [el("div", { class: "fig-body" + (f.src ? "" : " pad") }, [inner]),
+      f.caption ? bind(el("figcaption"), f.caption, P + "caption") : null]);
+  }
+  function numbers(p, P, cls) {
+    if (!(p.metrics || []).length) return null;
+    return el("dl", { class: cls, "aria-label": ui("numbers") }, many(p.metrics, function (m, j) {
+      return item(el("div", null, [bind(el("dt"), m.value, P + "metrics." + j + ".value"), bind(el("dd"), m.label, P + "metrics." + j + ".label")]), P + "metrics", j);
+    }));
+  }
+  function projectLinks(p, P) {
+    return many((p.links || []).filter(function (x) { return x && x.href; }), function (x) {
+      return item(link(x.href, [bind(el("span"), x.label || x.href, P + "links." + p.links.indexOf(x) + ".label")]), P + "links", p.links.indexOf(x));
+    });
   }
 
+  /* ---------- home ---------- */
+  function renderHero() {
+    var p = S.profile || {}, h = bind($("headline"), p.headline, "profile.headline"), big = h.querySelector("strong");
+    if (big && !EDITOR) { // the last word of "AI for X" is the part that changes
+      var words = big.textContent.trim().split(" "), x = words.pop();
+      clear(big).appendChild(document.createTextNode(words.join(" ") + " "));
+      big.appendChild(el("span", { class: "x", id: "x-word", text: x }));
+    }
+    bind($("lead"), p.lead, "profile.lead");
+    var box = clear($("hero-links"));
+    if (p.email) box.appendChild(link("mailto:" + p.email, [ui("email")]));
+    if (p.github) box.appendChild(link(p.github, ["GitHub"]));
+    if (p.linkedin) box.appendChild(link(p.linkedin, ["LinkedIn"]));
+    if (p.cv) box.appendChild(link(url(p.cv), [ui("cv")]));
+    renderTargets("X");
+  }
+  function renderTargets(on) {
+    var box = clear($("targets")), note = $("field-note");
+    var options = [{ word: "X" }].concat((S.projects || []).filter(function (p) { return p.x; }).map(function (p) { return { word: plain(p.x), project: p }; }));
+    options.forEach(function (o) {
+      var b = el("button", { type: "button", "aria-pressed": String(o.word === on), text: o.word });
+      b.addEventListener("click", function () {
+        many(box.children && Array.prototype.slice.call(box.children), function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+        if ($("x-word")) $("x-word").textContent = o.word;
+        if (field) field.word(o.word);
+        clear(note);
+        if (o.project) note.appendChild(link(caseUrl(o.project), [plain(o.project.title)])); else note.textContent = ui("field_note");
+      });
+      box.appendChild(b);
+    });
+    note.textContent = ui("field_note");
+  }
+  function renderProjects() {
+    var list = S.projects || [], groups = [], box = clear($("project-list"));
+    list.forEach(function (p) {
+      var k = t(p.kind), g = groups.filter(function (x) { return x.kind === k; })[0];
+      if (!g) groups.push(g = { kind: k, items: [] });
+      g.items.push(p);
+    });
+    groups.forEach(function (g, n) {
+      box.appendChild(el("section", { class: "group", "aria-labelledby": "group-" + n }, [el("h2", { id: "group-" + n, text: g.kind })].concat(g.items.map(function (p) {
+        var i = list.indexOf(p), P = "projects." + i + ".", go = el("a", { href: caseUrl(p) });
+        return item(el("article", { class: "work" }, [
+          el("div", { class: "work-head" }, [el("h3", null, [bind(go, p.title, P + "title")]), bind(el("p"), p.summary, P + "summary")]),
+          figure(p.cover, P + "cover.", "work-fig"),
+          el("div", { class: "work-foot" }, [numbers(p, P, "ledger"),
+            el("p", { class: "work-links" }, [el("a", { href: caseUrl(p), "aria-label": plain(p.title) + ": " + ui("more"), text: ui("more") })].concat(projectLinks(p, P)))])
+        ]), "projects", i);
+      }))));
+    });
+  }
+  function rows(box, list, name, make) { clear(box); many(list, function (x, i) { box.appendChild(item(make(x, name + "." + i + "."), name, i)); }); }
+  function show(id, on) {
+    $(id).hidden = !on;
+    Array.prototype.forEach.call(document.querySelectorAll('.nav a[href="#' + id + '"]'), function (a) { a.hidden = !on; });
+  }
   function renderAbout() {
-    var a = S.about || {}, box = clear($("about-text")), facts = clear($("facts"));
-    (a.paragraphs || []).forEach(function (p, i) { box.appendChild(item(bind(el("p"), p, "about.paragraphs." + i), "about.paragraphs", i)); });
-    (a.facts || []).forEach(function (f, i) {
-      var v = bind(f.href ? link(f.href, "", "") : el("span"), f.v, "about.facts." + i + ".v");
-      facts.appendChild(item(el("li", null, [bind(el("span", { class: "k" }), f.k, "about.facts." + i + ".k"), v]), "about.facts", i));
+    var a = S.about || {}, box = clear($("about-text"));
+    many(a.paragraphs, function (p, i) { box.appendChild(item(bind(el("p"), p, "about.paragraphs." + i), "about.paragraphs", i)); });
+    rows($("facts"), a.facts, "about.facts", function (f, P) {
+      return el("li", null, [bind(el("span", { class: "k" }), f.k, P + "k"), bind(f.href ? link(f.href) : el("span"), f.v, P + "v")]);
     });
     show("about", (a.paragraphs || []).length || (a.facts || []).length);
-  }
-
-  function renderProjects() {
-    var list = S.projects || [];
-    show("projects", list.length);
-    if (!list.length) return;
-
-    var kinds = [];
-    list.forEach(function (p) { var k = t(p.kind); if (k && kinds.indexOf(k) < 0) kinds.push(k); });
-    if (kinds.indexOf(filter) < 0) filter = "all"; // the chosen kind no longer exists
-    var fbox = clear($("filters"));
-    if (kinds.length > 1) {
-      [["all", UI[lang].all]].concat(kinds.map(function (k) { return [k, plain(k)]; })).forEach(function (pair) {
-        var b = el("button", { type: "button", class: "chip", "aria-pressed": String(filter === pair[0]), text: pair[1] });
-        b.addEventListener("click", function () {
-          filter = pair[0]; renderProjects();
-          // the chips were rebuilt: keep keyboard focus on the one just pressed
-          var on = $("filters").querySelector('[aria-pressed="true"]'); if (on) on.focus();
-        });
-        fbox.appendChild(b);
-      });
+    rows($("skill-list"), S.skills, "skills", function (s, P) {
+      return el("li", null, [bind(el("b"), s.group, P + "group"), el("span", { class: "items" }, many(s.items, function (x, j) { return item(bind(el("span"), x, P + "items." + j), P + "items", j); }))]);
+    });
+    show("skills", (S.skills || []).length);
+    rows($("timeline-list"), S.timeline, "timeline", function (x, P) {
+      return el("li", null, [bind(el("span", { class: "k" }), x.when || "", P + "when"),
+        el("div", null, [x.href ? bind(link(x.href), x.what, P + "what") : bind(el("b"), x.what, P + "what"), t(x.desc) ? bind(el("span", { class: "desc" }), x.desc, P + "desc") : null])]);
+    });
+    show("timeline", (S.timeline || []).length);
+    var p = S.profile || {}, mail = clear($("contact-mail")), at = (p.email || "").indexOf("@");
+    if (at > 0) { // a long address may only wrap after "@"
+      var m = link("mailto:" + p.email, [p.email.slice(0, at + 1), el("wbr"), p.email.slice(at + 1)]); m.className = "mail"; mail.appendChild(m);
     }
-    fbox.hidden = kinds.length < 2;
+  }
 
-    var box = clear($("project-list"));
-    list.filter(function (p) { return filter === "all" || t(p.kind) === filter; }).forEach(function (p) {
-      var i = list.indexOf(p), P = "projects." + i + ".";
-      var card = item(el("article", { class: "card" + (p.featured ? " featured" : "") }), "projects", i);
-      if (p.image && p.image.src) {
-        card.appendChild(el("img", { class: "card-img", src: p.image.src, alt: plain(p.image.alt), loading: "lazy", decoding: "async" }));
-      }
-      card.appendChild(el("div", { class: "card-top" }, [bind(el("span", { class: "kind" }), p.kind, P + "kind"),
-        bind(el("span", { class: "period" }), p.period || "", P + "period")]));
-      card.appendChild(bind(el("h3"), p.title, P + "title"));
-      if (p.summary) card.appendChild(bind(el("p", { class: "summary" }), p.summary, P + "summary"));
-
-      if ((p.metrics || []).length) {
-        var m = el("div", { class: "metrics", role: "group", "aria-label": UI[lang].result });
-        m.style.setProperty("--n", String(Math.min(p.metrics.length, 3)));
-        p.metrics.forEach(function (x, j) {
-          m.appendChild(item(el("div", { class: "metric" }, [bind(el("b"), x.value, P + "metrics." + j + ".value"),
-            bind(el("span"), x.label, P + "metrics." + j + ".label")]), P + "metrics", j));
-        });
-        card.appendChild(m);
-      }
-
-      // problem and role fold out, so the list stays easy to scan
-      var dl = el("dl");
-      [["problem", p.problem], ["role", p.role]].forEach(function (row) {
-        if (!row[1]) return;
-        var dd = el("dd");
-        if (Array.isArray(row[1])) {
-          var ul = el("ul");
-          row[1].forEach(function (x, j) { if (t(x)) ul.appendChild(item(bind(el("li"), x, P + row[0] + "." + j), P + row[0], j)); });
-          dd.appendChild(ul);
-        } else bind(dd, row[1], P + row[0]);
-        dl.appendChild(el("dt", { text: UI[lang][row[0]] })); dl.appendChild(dd);
-      });
-      if (dl.childNodes.length) {
-        var dts = dl.querySelectorAll("dt").length;
-        var more = el("details", { class: "more" });
-        if (EDITOR || openMore[i]) more.open = true;
-        more.appendChild(el("summary", { text: dts > 1 ? UI[lang].more : dl.querySelector("dt").textContent }));
-        more.appendChild(dl);
-        more.addEventListener("toggle", (function (k, d) { return function () { openMore[k] = d.open; }; })(i, more));
-        card.appendChild(more);
-      }
-      // a link without an address (e.g. just added in the editor) would only reload this page
-      var links = (p.links || []).filter(function (x) { return x && x.href; });
-      if (links.length) {
-        var lk = el("div", { class: "links" });
-        links.forEach(function (x) {
-          var j = p.links.indexOf(x), a = link(x.href, "", "");
-          // own class: the editor's "all similar" then means link labels, not every span in the card
-          a.appendChild(bind(el("span", { class: "link-text" }), t(x.label) ? x.label : x.href, P + "links." + j + ".label"));
-          a.appendChild(el("span", { "aria-hidden": "true", text: " ↗" }));
-          lk.appendChild(item(a, P + "links", j));
-        });
-        card.appendChild(lk);
-      }
-      if ((p.tags || []).length) {
-        var tg = el("div", { class: "tags" });
-        p.tags.forEach(function (x, j) { if (t(x)) tg.appendChild(item(bind(el("span", { class: "tag" }), x, P + "tags." + j), P + "tags", j)); });
-        card.appendChild(tg);
-      }
-      box.appendChild(card);
+  /* ---------- case study ---------- */
+  function chapter(title, kids, titlePath) {
+    return el("section", { class: "chapter" }, [titlePath ? bind(el("h2"), title, titlePath) : el("h2", { text: title }), el("div", { class: "prose" }, kids)]);
+  }
+  function renderCase() {
+    var list = S.projects || [], slug = body.getAttribute("data-project"), i = -1, main = clear($("case"));
+    list.forEach(function (x, k) { if (x.slug === slug) i = k; });
+    if (i < 0) { main.appendChild(el("p", null, [el("a", { href: ROOT || "./", text: ui("back") })])); return; }
+    var p = list[i], P = "projects." + i + ".", home = ROOT + (FILES ? "index.html" : "");
+    document.title = plain(p.title) + " | " + (plain((S.profile || {}).name) || "son2240");
+    var links = projectLinks(p, P), next = list[(i + 1) % list.length];
+    function meta(k, v) { return el("div", null, [el("dt", { text: ui(k) }), v]); }
+    main.appendChild(el("header", { class: "case-head" }, [
+      el("a", { class: "back", href: home + "#projects", text: ui("back") }),
+      bind(el("h1"), p.title, P + "title"), bind(el("p", { class: "lead" }), p.summary, P + "summary"),
+      el("dl", { class: "case-meta" }, [meta("period", bind(el("dd"), p.period, P + "period")),
+        (p.tags || []).length ? meta("tech", el("dd", { class: "items" }, many(p.tags, function (x, j) { return item(bind(el("span"), x, P + "tags." + j), P + "tags", j); }))) : null,
+        links.length ? meta("links", el("dd", { class: "items" }, links.map(function (a) { return el("span", null, [a]); }))) : null])]));
+    main.appendChild(figure(p.cover, P + "cover.", "", true));
+    var n = numbers(p, P, "case-numbers"); if (n) main.appendChild(n);
+    if (p.problem) main.appendChild(chapter(ui("problem"), [bind(el("p"), p.problem, P + "problem")]));
+    many(p.story, function (c, j) {
+      var Q = P + "story." + j + ".";
+      main.appendChild(item(chapter(c.title, many(c.body, function (x, k) { return item(bind(el("p"), x, Q + "body." + k), Q + "body", k); })
+        .concat([figure(c.figure, Q + "figure.")]), Q + "title"), P + "story", j));
     });
+    if ((p.role || []).length) main.appendChild(chapter(ui("role"), many(p.role, function (x, j) { return item(bind(el("p"), x, P + "role." + j), P + "role", j); })));
+    if (next && next !== p) main.appendChild(el("a", { class: "next", href: caseUrl(next) }, [el("span", { text: ui("next") }), el("b", { text: plain(next.title) })]));
   }
 
-  function renderSkills() {
-    var list = S.skills || [], box = clear($("skill-list"));
-    list.forEach(function (s, i) {
-      var tg = el("div", { class: "tags" });
-      (s.items || []).forEach(function (x, j) { if (t(x)) tg.appendChild(item(bind(el("span", { class: "tag" }), x, "skills." + i + ".items." + j), "skills." + i + ".items", j)); });
-      box.appendChild(item(el("div", { class: "skill" }, [bind(el("h3"), s.group, "skills." + i + ".group"), tg]), "skills", i));
-    });
-    show("skills", list.length);
-  }
-
-  function renderTimeline() {
-    var list = S.timeline || [], box = clear($("timeline-list"));
-    list.forEach(function (x, i) {
-      var P = "timeline." + i + ".";
-      // optional "href": the title becomes a link (like about.facts)
-      var what = x.href ? el("div", { class: "what" }, [bind(link(x.href, "", ""), x.what, P + "what")])
-        : bind(el("div", { class: "what" }), x.what, P + "what");
-      box.appendChild(item(el("li", null, [
-        bind(el("div", { class: "when" }), x.when || "", P + "when"),
-        what,
-        t(x.desc) ? bind(el("div", { class: "desc" }), x.desc, P + "desc") : null
-      ]), "timeline", i));
-    });
-    show("timeline", list.length);
-  }
-
-  function renderContact() {
-    var p = S.profile || {}, box = clear($("contact-cta"));
-    if (p.email) {
-      var mail = link("mailto:" + p.email, "", "btn primary", "mail"), at = p.email.indexOf("@");
-      if (at > 0) {
-        mail.appendChild(document.createTextNode(p.email.slice(0, at + 1)));
-        mail.appendChild(document.createElement("wbr"));
-        mail.appendChild(document.createTextNode(p.email.slice(at + 1)));
-      } else mail.appendChild(document.createTextNode(p.email));
-      box.appendChild(mail);
-    }
-    if (p.github) box.appendChild(link(p.github, UI[lang].github, "btn", "github"));
-    if (p.linkedin) box.appendChild(link(p.linkedin, UI[lang].linkedin, "btn", "linkedin"));
-    if (p.cv) box.appendChild(link(p.cv, UI[lang].cv, "btn", "file"));
-  }
-
-  function renderUI() {
-    document.documentElement.lang = lang; // the site editor also reads this to know which language a click-edit changes
-    document.querySelectorAll("[data-i18n]").forEach(function (n) { n.textContent = UI[lang][n.dataset.i18n]; });
-    document.querySelectorAll("[data-i18n-aria]").forEach(function (n) { n.setAttribute("aria-label", UI[lang][n.getAttribute("data-i18n-aria")]); });
-    var lb = $("lang-btn"), other = lang === "ko" ? "en" : "ko";
-    lb.textContent = other.toUpperCase(); lb.lang = other; // its label is in the other language
-    lb.setAttribute("aria-label", other.toUpperCase() + ": " + UI[lang].lang_aria); lb.title = UI[lang].lang_aria;
-    var tb = $("theme-btn"); tb.setAttribute("aria-label", UI[lang].theme_aria); tb.title = UI[lang].theme_aria;
+  /* ---------- page chrome ---------- */
+  function renderChrome() {
+    root.lang = lang; // the site editor reads this to know which language a click-edit changes
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (n) { n.textContent = ui(n.getAttribute("data-i18n")); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (n) { n.setAttribute("aria-label", ui(n.getAttribute("data-i18n-aria"))); });
+    var name = t((S.profile || {}).name) ? S.profile.name : "son2240";
+    bind($("brand"), name, "profile.name"); bind($("foot-name"), name, "profile.name");
+    var other = lang === "ko" ? "en" : "ko", b = $("lang-btn");
+    b.textContent = other.toUpperCase(); b.lang = other; b.title = ui("lang_aria"); b.setAttribute("aria-label", other.toUpperCase() + ": " + ui("lang_aria"));
+    $("theme-btn").setAttribute("aria-label", ui("theme_aria")); $("theme-btn").title = ui("theme_aria");
+    if (PAGE === "home") document.title = plain(name) + " | " + ui("title");
     syncTheme();
   }
-
-  function renderAll() { renderUI(); renderHero(); renderAbout(); renderProjects(); renderSkills(); renderTimeline(); renderContact(); }
-
-  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-
-  // Dark mode: a saved choice (data-theme) wins, otherwise the system setting. The button is a
-  // toggle: aria-pressed="true" while dark; style.css swaps the moon and sun icons.
-  var systemDark = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
-  function isDark() { var th = document.documentElement.dataset.theme; return th ? th === "dark" : !!(systemDark && systemDark.matches); }
-  function syncTheme() { $("theme-btn").setAttribute("aria-pressed", String(isDark())); }
-  if (systemDark) {
-    if (systemDark.addEventListener) systemDark.addEventListener("change", syncTheme);
-    else if (systemDark.addListener) systemDark.addListener(syncTheme);
+  function render() {
+    renderChrome();
+    if (PAGE === "home") { renderHero(); renderProjects(); renderAbout(); } else renderCase();
   }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var system = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function isDark() { var v = root.getAttribute("data-theme"); return v ? v === "dark" : !!(system && system.matches); }
+  function syncTheme() { $("theme-btn").setAttribute("aria-pressed", String(isDark())); if (field) field.recolor(); }
+  if (system && system.addEventListener) system.addEventListener("change", syncTheme);
 
-  $("lang-btn").addEventListener("click", function () { lang = lang === "ko" ? "en" : "ko"; filter = "all"; save("lang", lang); renderAll(); });
-  $("theme-btn").addEventListener("click", function () {
-    var th = isDark() ? "light" : "dark";
-    document.documentElement.dataset.theme = th; save("theme", th); syncTheme();
-  });
-  // Both section lists (header on narrow screens, side list on wide ones) mark the section being read:
-  // the last visible section whose top has passed just below the header, or the last one at the page end.
-  function setupScrollSpy() {
-    var ids = ["about", "projects", "skills", "timeline", "contact"];
-    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"], .side-nav a[href^="#"]'));
-    var headerNav = document.querySelector(".site-header .nav");
-    var current = null, ticking = false, held = null, holdTimer = 0;
-    function mark(id) {
-      if (id === current) return;
-      current = id;
-      links.forEach(function (a) {
-        if (id && a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
-      // narrow screens: scroll the header row sideways so the marked link is visible
-      var on = headerNav && headerNav.querySelector('[aria-current="true"]');
-      if (on && headerNav.scrollWidth > headerNav.clientWidth) {
-        var l = on.offsetLeft - 8, r = on.offsetLeft + on.offsetWidth + 8;
-        if (l < headerNav.scrollLeft) headerNav.scrollLeft = l;
-        else if (r > headerNav.scrollLeft + headerNav.clientWidth) headerNav.scrollLeft = r - headerNav.clientWidth;
-      }
-    }
+  // the header marks the section under it; a clicked link stays marked while the page scrolls there
+  function spy() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]')), held = null, timer = 0, waiting = false;
+    function mark(id) { links.forEach(function (a) { if (id && a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
     function update() {
-      ticking = false;
-      var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
-      var line = pad + 24, active = null;
-      var visible = ids.map($).filter(function (s) { return s && !s.hidden; });
-      visible.forEach(function (s) { if (s.getBoundingClientRect().top <= line) active = s.id; });
-      if (visible.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) active = visible[visible.length - 1].id;
-      mark(active);
+      waiting = false;
+      var line = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 88) + 24, on = null;
+      links.forEach(function (a) { var s = $(a.getAttribute("href").slice(1)); if (s && !s.hidden && s.getBoundingClientRect().top <= line) on = s.id; });
+      if (window.innerHeight + window.scrollY >= root.scrollHeight - 4 && window.scrollY > 0) on = links[links.length - 1].getAttribute("href").slice(1);
+      mark(on);
     }
-    function later() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    // a clicked link stays marked while the page scrolls to it (a short last section may never reach the line)
-    links.forEach(function (a) {
-      a.addEventListener("click", function () {
-        held = a.getAttribute("href").slice(1); mark(held);
-        clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = null; }, 1200);
-      });
-    });
+    links.forEach(function (a) { a.addEventListener("click", function () { held = a.getAttribute("href").slice(1); mark(held); clearTimeout(timer); timer = setTimeout(function () { held = null; }, 1200); }); });
     window.addEventListener("scroll", function () {
-      if (held) { clearTimeout(holdTimer); holdTimer = setTimeout(function () { held = null; }, 250); return; }
-      later();
+      if (held) { clearTimeout(timer); timer = setTimeout(function () { held = null; }, 250); return; }
+      if (!waiting) { waiting = true; requestAnimationFrame(update); }
     }, { passive: true });
-    window.addEventListener("resize", later);
     update();
   }
-  // Wide screens pin the introduction; if it is taller than the window, let it scroll with the page instead.
-  function fitHero() {
-    var h = $("top");
-    h.classList.remove("unstick"); // measure the intro at its natural height
-    var cs = getComputedStyle(h);
-    if (cs.position === "sticky" && h.offsetHeight > window.innerHeight - (parseFloat(cs.top) || 0)) h.classList.add("unstick");
-  }
-  window.addEventListener("resize", fitHero);
-  $("lang-btn").addEventListener("click", fitHero);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
-  // text size or spacing changes (zoom, fonts, user styles, site-editor edits) change the intro's height without a
-  // resize event. Watch its parts, not the intro itself: .unstick changes the intro's own height, its parts stay the same.
-  if (window.ResizeObserver) {
-    var ro = new ResizeObserver(fitHero);
-    Array.prototype.forEach.call($("top").children, function (c) { ro.observe(c); });
-  }
 
-  // printing shows the folded problem/role text too
-  var openedForPrint = [];
-  window.addEventListener("beforeprint", function () { // may fire twice before one afterprint: keep adding
-    Array.prototype.forEach.call(document.querySelectorAll("details.more"), function (d) {
-      if (!d.open) { d.open = true; openedForPrint.push(d); }
-    });
-  });
-  window.addEventListener("afterprint", function () {
-    openedForPrint.forEach(function (d) { d.open = false; });
-    openedForPrint = [];
-  });
-
+  $("lang-btn").addEventListener("click", function () { lang = lang === "ko" ? "en" : "ko"; save("lang", lang); render(); if (field) field.word("X"); });
+  $("theme-btn").addEventListener("click", function () { var v = isDark() ? "light" : "dark"; root.setAttribute("data-theme", v); save("theme", v); syncTheme(); });
   $("year").textContent = new Date().getFullYear();
-  renderAll();
-  setupScrollSpy();
-  fitHero();
+  render();
+  if (PAGE === "home") {
+    var slider = $("noise");
+    if (window.DenoiseField) {
+      field = window.DenoiseField($("cloud"), function (v) { slider.value = v; });
+      slider.addEventListener("input", function () { field.noise(Number(slider.value)); });
+      field.start(!EDITOR);
+      if (document.fonts && document.fonts.load) document.fonts.load('800 40px "Pretendard Variable"', "X").then(field.refont);
+    }
+    spy();
+  }
 })();

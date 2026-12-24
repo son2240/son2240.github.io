@@ -1,0 +1,107 @@
+/* The dots in the hero follow the forward process of a diffusion model (DDPM):
+     x_t = sqrt(ab_t) * x_0 + sqrt(1 - ab_t) * eps,   linear beta schedule, T = 1000
+   x_0 is a point sampled from the word, eps is that dot's own fixed Gaussian noise. Running t from 1000
+   down to 0 is what a perfect denoiser would do. */
+(function () {
+  "use strict";
+  var T = 1000, ab = new Float64Array(T + 1);
+  ab[0] = 1;
+  for (var i = 1; i <= T; i++) ab[i] = ab[i - 1] * (1 - (1e-4 + (0.02 - 1e-4) * (i - 1) / (T - 1)));
+
+  function rng(seed) { // mulberry32: the same noise on every visit
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  window.DenoiseField = function (canvas, onNoise) {
+    var ctx = canvas.getContext("2d"), N = window.innerWidth < 640 ? 1500 : 2700;
+    var eps = new Float32Array(N * 2), x0 = new Float32Array(N * 2), tilt = new Float32Array(N);
+    var W = 0, H = 0, t = T, raf = 0, colors = null, word = "X";
+    var rand = rng(2240);
+    for (var k = 0; k < N; k++) {
+      var r = Math.sqrt(-2 * Math.log(1 - rand())), a = 2 * Math.PI * rand();
+      eps[2 * k] = r * Math.cos(a); eps[2 * k + 1] = r * Math.sin(a); tilt[k] = rand();
+    }
+
+    // x_0: points spread evenly inside the word, scaled to unit variance like the data a diffusion model sees
+    function sample(text) {
+      var c = document.createElement("canvas"), size = 260, g = c.getContext("2d", { willReadFrequently: true });
+      var font = "800 " + size + "px " + getComputedStyle(document.body).fontFamily;
+      g.font = font; c.width = Math.ceil(g.measureText(text).width) + 40; c.height = Math.ceil(size * 1.4);
+      g.font = font; g.textBaseline = "middle"; g.fillText(text, 20, c.height / 2);
+      var px = g.getImageData(0, 0, c.width, c.height).data, inside = [], x, y;
+      for (y = 0; y < c.height; y += 2) for (x = 0; x < c.width; x += 2) if (px[(y * c.width + x) * 4 + 3] > 128) inside.push(x, y);
+      var pick = rng(7), n = inside.length / 2, mx = 0, my = 0, v = 0, m;
+      if (!n) return;
+      for (k = 0; k < N; k++) { // stratified: walk the pixels in order so the letter fills without clumps
+        m = Math.min(n - 1, Math.floor((k + pick()) / N * n));
+        x0[2 * k] = inside[2 * m] + pick() * 2; x0[2 * k + 1] = inside[2 * m + 1] + pick() * 2;
+        mx += x0[2 * k]; my += x0[2 * k + 1];
+      }
+      mx /= N; my /= N;
+      for (k = 0; k < N; k++) { x0[2 * k] -= mx; x0[2 * k + 1] -= my; v += x0[2 * k] * x0[2 * k] + x0[2 * k + 1] * x0[2 * k + 1]; }
+      v = Math.sqrt(v / (2 * N));
+      for (k = 0; k < 2 * N; k++) x0[k] /= v;
+    }
+
+    function rgb(name) {
+      var s = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace("#", "");
+      if (s.length === 3) s = s.replace(/./g, "$&$&");
+      return [0, 2, 4].map(function (o) { return parseInt(s.slice(o, o + 2), 16) || 0; });
+    }
+    function readColors() { colors = { signal: rgb("--signal"), noise: rgb("--noise") }; }
+
+    function draw() {
+      if (!W) return;
+      var s = Math.sqrt(ab[Math.round(t)]), n = Math.sqrt(1 - ab[Math.round(t)]), unit = Math.min(W, H * 1.25) / 4.5;
+      var dot = W < 460 ? 2.2 : 3, mix = s * s, c = colors.signal.map(function (v, j) { return Math.round(v * mix + colors.noise[j] * (1 - mix)); });
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "rgb(" + c.join(",") + ")";
+      for (var j = 0; j < N; j++) {
+        ctx.globalAlpha = 0.5 + 0.5 * tilt[j];
+        ctx.fillRect(W / 2 + unit * (s * x0[2 * j] + n * eps[2 * j]) - dot / 2, H / 2 + unit * (s * x0[2 * j + 1] + n * eps[2 * j + 1]) - dot / 2, dot, dot);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function set(v) { t = Math.max(0, Math.min(T, v)); if (onNoise) onNoise(Math.round(t)); draw(); }
+    function stop() { cancelAnimationFrame(raf); raf = 0; }
+    function run(from, to, ms, ease, done) {
+      stop(); var start = performance.now();
+      (function step(now) {
+        var p = Math.min(1, Math.max(0, (now - start) / ms));
+        set(from + (to - from) * ease(p));
+        if (p < 1) raf = requestAnimationFrame(step); else { raf = 0; if (done) done(); }
+      })(start);
+    }
+    function out(p) { return 1 - Math.pow(1 - p, 2.4); }
+    function still() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+    function resize() {
+      var b = canvas.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+      if (!b.width) return;
+      W = b.width; H = b.height; canvas.width = Math.round(W * d); canvas.height = Math.round(H * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0); draw();
+    }
+    readColors(); sample(word);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
+    resize();
+
+    return {
+      start: function (animate) { if (animate && !still()) run(T, 0, 2800, out); else set(0); },
+      noise: function (v) { stop(); set(v); },
+      recolor: function () { readColors(); draw(); },
+      refont: function () { sample(word); draw(); }, // the web font can arrive after the first draw
+      word: function (text) {
+        if (text === word) return;
+        word = text;
+        if (still()) { sample(text); set(0); return; }
+        // add noise until the old word is gone, swap x_0, denoise into the new one
+        run(t, 760, 520, function (p) { return p * p; }, function () { sample(text); run(760, 0, 1700, out); });
+      }
+    };
+  };
+})();
