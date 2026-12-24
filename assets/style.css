@@ -131,6 +131,7 @@ img { max-width: 100%; }
 .fig-body { background: var(--mist); }
 .fig-body.pad { padding: clamp(22px, 3.2vw, 44px) clamp(18px, 3vw, 40px); }
 .fig-body img { display: block; width: 100%; height: auto; }
+.fig-body:not(.pad) { border: 1px solid var(--line); } /* a light screenshot needs an edge on a white page */
 figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: var(--slate); }
 
 /* flow: one line everything travels along; an orange buffer marks where it may stop */
