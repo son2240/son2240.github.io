@@ -16,7 +16,7 @@ AI로 다른 분야의 문제를 푸는 연구와 도구를 모은 사이트. �
 글은 전부 [`content.js`](content.js) 한 곳에 저장. [사이트 편집기](https://github.com/son2240/site-editor)로 이 폴더를 열어 클릭해서 고치거나 파일을 직접 수정.
 
 - 글은 `{ "ko": "한국어", "en": "English" }`로 두 언어를 함께 작성. 한쪽이 비어 있으면 다른 쪽 표시
-- 맨 위의 안내 띠는 `notice`. 두 언어를 모두 비우면 사라짐
+- 맨 위의 안내 띠는 `notice`. 두 언어를 모두 비우면 사라짐. 아주 없앨 때는 `index.html`과 `projects/*/index.html`의 `<p class="notice" …>` 줄도 삭제(남겨 두면 `content.js`를 읽기 전에 잠깐 표시)
 - 이력서는 `assets/cv.pdf`로 넣고 `profile.cv`에 `"assets/cv.pdf"`를 적으면 링크 생성
 - 제목이나 요약을 바꾸면 그 페이지 `<head>`의 `title`, `description`, `og:` 값도 함께 수정. 링크 미리보기와 검색 로봇은 `content.js`를 읽지 않음
 

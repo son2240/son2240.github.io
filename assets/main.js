@@ -58,6 +58,11 @@
     (function walk(node) {
       Array.prototype.slice.call(node.childNodes).forEach(function (c) {
         if (c.nodeType === 3) return;
+        if (c.tagName === "DIV" || c.tagName === "P") { // Enter in the site editor starts a <div>: keep it as a line break
+          walk(c); if (c.previousSibling) node.insertBefore(el("br"), c);
+          while (c.firstChild) node.insertBefore(c.firstChild, c);
+          node.removeChild(c); return;
+        }
         if (c.nodeType !== 1 || !RICH[c.tagName]) { node.replaceChild(document.createTextNode(c.textContent), c); return; }
         Array.prototype.slice.call(c.attributes).forEach(function (a) {
           if (a.name === "style") {
@@ -378,7 +383,8 @@
     function hold() { window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: "instant" }); }
     if (block && window.scrollY > 0) { hold(); requestAnimationFrame(function () { requestAnimationFrame(hold); }); } // again once everything has its layout
   }
-  $("lang-btn").addEventListener("click", function () { setLang(lang === "ko" ? "en" : "ko"); });
+  // the site editor's preview keeps clicks for itself, so there the button listens one step earlier
+  $("lang-btn").addEventListener(EDITOR ? "pointerup" : "click", function () { setLang(lang === "ko" ? "en" : "ko"); });
   $("theme-btn").addEventListener("click", function () { var v = isDark() ? "light" : "dark"; root.setAttribute("data-theme", v); save("theme", v); syncTheme(); });
   window.addEventListener("pageshow", function (e) { // "Back" can restore this page as it was: take over what was chosen since
     if (!e.persisted) return;

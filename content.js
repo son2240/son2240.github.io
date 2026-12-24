@@ -51,8 +51,8 @@ window.SITE = {
         "en": "LENS: AI that flags safety violations on smart glasses"
       },
       "summary": {
-        "ko": "별도 카메라가 15초마다 사진 한 장 촬영. 이미지를 보고 답하는 AI(VLM)가 안전 규칙마다 위반 여부를 확인하고, 어긴 규칙은 안경에 카드로 표시. 규칙이 바뀌어도 재학습 불필요.",
-        "en": "A separate camera takes one photo every 15 seconds. An AI model that understands images (a vision-language model, or VLM) checks it against each safety rule, and any violation appears as a card on the glasses. Changing a rule needs no retraining."
+        "ko": "별도 카메라가 15초마다 사진 한 장 촬영. 이미지를 보고 답하는 AI(VLM)가 안전 규칙마다 위반 여부를 확인하고, 어긴 것으로 보이는 규칙은 안경에 카드로 표시. 규칙이 바뀌어도 재학습 불필요.",
+        "en": "A separate camera takes one photo every 15 seconds. An AI model that understands images (a vision-language model, or VLM) checks it against each safety rule, and a rule that looks broken appears as a card on the glasses. Changing a rule needs no retraining."
       },
       "cover": {
         "type": "hud",
@@ -375,7 +375,7 @@ window.SITE = {
       },
       "period": "2026.10",
       "title": {
-        "ko": "거울 방향을 더 정확히\u00a0알면 3D\u00a0복원도 좋아질까?",
+        "ko": "거울 방향을 더 정확히 알면 3D 복원도 좋아질까?",
         "en": "Does a more accurate mirror plane improve 3D reconstruction?"
       },
       "summary": {
@@ -606,8 +606,8 @@ window.SITE = {
               "en": "I recorded the hypothesis and the decision rule in Git before seeing the results of the main experiments. I found no significant difference between the two methods' 3D scores (F1, where a point within 1 cm of the truth counts as correct)."
             },
             {
-              "ko": "정답 거울 방향을 넣어도 점수는 오르지 않음. 기존 방법 정도의 오차라면, 3D 품질의 걸림돌은 거울 방향의 정확도가 아니라는 뜻",
-              "en": "Even feeding in the mirror's true direction didn't raise the score. At the original method's level of error, the accuracy of the direction isn't what holds the 3D quality back."
+              "ko": "정답 거울 방향을 넣어도 점수는 오르지 않음. 기존 방법 정도의 오차라면, 3D 품질의 걸림돌은 거울 방향의 정확도가 아닌 것으로 보임",
+              "en": "Even feeding in the mirror's true direction didn't raise the score. At the original method's level of error, the accuracy of the direction doesn't seem to be what holds the 3D quality back."
             },
             {
               "ko": "정답 방향을 일부러 기울이는 실험도 계획을 미리 고정하고 진행. 많이 기울일수록 점수 하락. 보조 지표(5cm 기준)로는 2°까지 거의 그대로, 5°와 10°에서는 하락",
