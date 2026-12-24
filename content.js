@@ -80,8 +80,8 @@ window.SITE = {
         {
           "value": "+5.1%p",
           "label": {
-            "ko": "규칙별로 질문을 바꿔 오른 macro F1. 건설 현장 사진 3,004장, 95% 구간 3.9–6.4",
-            "en": "macro F1 gained by asking each rule in its own way, on 3,004 construction-site photos (95% CI 3.9–6.4)"
+            "ko": "규칙마다 질문과 기준을 맞춰 오른 macro F1. 건설 현장 사진 3,004장, 95% 구간 3.9–6.4",
+            "en": "macro F1 gained by fitting questions and thresholds to each rule, on 3,004 construction-site photos (95% CI 3.9–6.4)"
           }
         },
         {
@@ -220,8 +220,8 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "규칙마다 맞는 질문이 달랐습니다",
-            "en": "Different rules needed different questions"
+            "ko": "규칙마다 맞는 질문과 기준이 달랐습니다",
+            "en": "Each rule needed its own question or threshold"
           },
           "body": [
             {
@@ -229,8 +229,8 @@ window.SITE = {
               "en": "I compared two ways of asking, on construction-site photos. One asks about every rule in a single call. The other splits the protective-gear rule into four separate questions and gives the excavation rule its own threshold."
             },
             {
-              "ko": "이 조합은 1차 시험의 규칙별 결과를 보고 떠올렸습니다. 1차에서는 테스트 사진 가운데 228장을 썼습니다. 그다음 후보 네 개를 비교하고 기준값을 정하는 일은 훈련용 사진으로만 했습니다. 계획을 커밋으로 고정한 뒤 테스트 사진 3,004장 전체에서 한 번 돌렸고, 나눠 묻는 쪽이 5.1%p 높았습니다.",
-              "en": "The idea came from the per-rule results of a first round on 228 of the test photos. From there, comparing the four candidates and setting the thresholds used training photos only. I committed the plan, then ran it once on all 3,004 test photos. Splitting the questions scored 5.1 points higher."
+              "ko": "이 조합은 1차 시험의 규칙별 결과를 보고 떠올렸습니다. 1차에서는 테스트 사진 가운데 228장을 썼습니다. 그다음 후보 네 개를 비교하고 기준값을 정하는 일은 훈련용 사진으로만 했습니다. 계획을 커밋으로 고정한 뒤 테스트 사진 3,004장 전체에서 한 번 돌렸고, 두 번째 방식이 5.1%p 높았습니다.",
+              "en": "The idea came from the per-rule results of a first round on 228 of the test photos. From there, comparing the four candidates and setting the thresholds used training photos only. I committed the plan, then ran it once on all 3,004 test photos. The second way scored 5.1 points higher."
             }
           ],
           "figure": {
@@ -248,8 +248,8 @@ window.SITE = {
             "rows": [
               {
                 "label": {
-                  "ko": "규칙별로 묻기 − 한 번에 묻기",
-                  "en": "Per-rule questions − one call"
+                  "ko": "규칙별로 맞춤 − 한 번에 묻기",
+                  "en": "Fitted per rule − one call"
                 },
                 "value": 5.1,
                 "lo": 3.9,
@@ -271,6 +271,10 @@ window.SITE = {
             {
               "ko": "3,004장에는 1차에서 이미 본 228장이 들어 있습니다. 드문 규칙을 어긴 사진 108장도 모두 그때 쓴 것이라, 새로운 증거는 주로 나머지 2,776장에서 나옵니다.",
               "en": "The 3,004 photos include the 228 already used in round one. All 108 photos that break the rarer rules were among those, so the new evidence comes mostly from the other 2,776."
+            },
+            {
+              "ko": "질문을 나눈 효과와 기준을 바꾼 효과를 합친 값이기도 합니다. 기준값을 고른 훈련 사진 593장에서는 기준만 바꿔도 macro F1이 24.0%에서 27.6%로 올랐고, 질문까지 나누자 30.6%가 됐습니다.",
+              "en": "It also combines two changes, splitting a question and moving a threshold. On the 593 training photos used to pick the threshold, moving it alone took macro F1 from 24.0% to 27.6%; splitting the question as well took it to 30.6%."
             },
             {
               "ko": "점수 자체도 아직 낮습니다. 확인용으로 따로 둔 훈련 사진 592장에서는 macro F1이 23.5%에서 28.7%로 올랐습니다.",
@@ -830,7 +834,7 @@ window.SITE = {
       },
       "metrics": [
         {
-          "value": "106",
+          "value": "107",
           "label": {
             "ko": "인터넷 없이 도는 자동 테스트",
             "en": "automated tests that run offline"
@@ -994,8 +998,8 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "0.1.0을 내기 전에 코드를 전부 다시 검토했습니다. SFTP로 올리면 성공해도 실패로 표시되고 공개 기록이 남지 않는 문제가 있었는데, 기존 테스트는 이를 잡지 못했습니다. 이런 문제들을 고치면서 테스트가 67개에서 106개로 늘었습니다.",
-              "en": "Before releasing 0.1.0 I had all the code reviewed again. SFTP uploads were reported as failed even when they succeeded, and the publish was never recorded; the existing tests had missed it. Fixing problems like this took the tests from 67 to 106."
+              "ko": "0.1.0을 내기 전에 코드를 전부 다시 검토했습니다. SFTP로 올리면 성공해도 실패로 표시되고 공개 기록이 남지 않는 문제가 있었는데, 기존 테스트는 이를 잡지 못했습니다. 이런 문제들을 고치면서 테스트가 67개에서 107개로 늘었습니다.",
+              "en": "Before releasing 0.1.0 I had all the code reviewed again. SFTP uploads were reported as failed even when they succeeded, and the publish was never recorded; the existing tests had missed it. Fixing problems like this took the tests from 67 to 107."
             }
           ]
         },
