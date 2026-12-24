@@ -5,6 +5,10 @@
 //  Sections whose list is empty ([]) are hidden on the site.
 // =====================================================================
 window.SITE = {
+  "notice": {
+    "ko": "지금은 예시 · 실험용 사이트",
+    "en": "For now, a sample site for testing"
+  },
   "profile": {
     "name": {
       "ko": "son2240",

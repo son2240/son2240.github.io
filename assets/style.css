@@ -45,6 +45,7 @@ img { max-width: 100%; }
 .lead { font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.7; color: var(--slate); }
 
 /* ===== Header ===== */
+.notice { margin: 0; padding: 9px 20px; background: var(--ink); color: var(--paper); font-size: .9375rem; font-weight: 600; line-height: 1.5; text-align: center; }
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--paper); background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .site-header .wrap { display: flex; align-items: center; gap: 28px; min-height: var(--head); }
 .brand { font-weight: 700; font-size: 1.125rem; letter-spacing: -.03em; text-decoration: none; }
@@ -282,6 +283,7 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
   :root:root { --paper: #fff; --mist: #f2f4f8; --ink: #10131a; --slate: #4d5463; --line: #cfd4de; --signal: #1f3fe0; --stop: #c2410c; --noise: #a3abba; color-scheme: light; }
   html { font-size: 82%; } /* about 10 pt */
   .site-header, .site-footer, .field, .next, .back { display: none !important; }
+  .notice { background: none; color: var(--ink); border: 1px solid var(--line); }
   .fig-body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } /* the marks in the charts are backgrounds, which browsers leave out of print */
   .hero, .case-head { padding-block: 0 20px; }
   .group, .group:first-child, .split { padding-block: 12px 0; }

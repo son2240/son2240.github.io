@@ -317,6 +317,8 @@
     root.lang = lang; // the site editor reads this to know which language a click-edit changes
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (n) { n.textContent = ui(n.getAttribute("data-i18n")); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (n) { n.setAttribute("aria-label", ui(n.getAttribute("data-i18n-aria"))); });
+    var strip = $("notice"); // the line above the header; an empty text in content.js removes it
+    if (strip) { bind(strip, S.notice || "", "notice"); strip.hidden = !t(S.notice); }
     var name = t((S.profile || {}).name) ? S.profile.name : "son2240";
     bind($("brand"), name, "profile.name"); bind($("foot-name"), name, "profile.name");
     var other = lang === "ko" ? "en" : "ko", b = $("lang-btn");
