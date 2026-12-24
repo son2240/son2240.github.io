@@ -8,8 +8,8 @@
       skip: "본문으로 건너뛰기", nav_projects: "프로젝트", nav_about: "소개", nav_skills: "기술", nav_timeline: "이력", nav_contact: "연락",
       nav_aria: "페이지 안 이동", more: "과정과 결과 보기", back: "모든 프로젝트", problem: "문제", role: "맡은 일", numbers: "주요 수치",
       period: "기간", tech: "기술", links: "링크", next: "다음 프로젝트", email: "이메일", cv: "이력서 (PDF)",
-      noise: "노이즈", targets: "X에 넣을 분야", field_note: "X에 넣을 분야 선택. 점은 Diffusion 모델의 실제 식대로 움직임",
-      scene: "장면", compare: "비교", diff: "차이 (95% 구간)", failed: "10° 넘게 틀림",
+      noise: "노이즈", targets: "X에 넣을 분야", field_note: "X에 넣을 분야 선택. 점은 Diffusion 모델의 실제 수식대로 움직임",
+      scene: "장면", compare: "비교", diff: "차이 (95% 신뢰구간)", failed: "10° 넘게 틀림",
       lang_aria: "Switch to English", theme_aria: "다크 모드", title: "AI for X: Diffusion 모델과 VLM 연구"
     },
     en: {

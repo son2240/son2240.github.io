@@ -26,7 +26,7 @@ window.SITE = {
       "en": "<strong>AI for X</strong> Using AI to solve problems in other fields"
     },
     "lead": {
-      "ko": "KENTECH에서 이미지를 만드는 Diffusion 모델과 이미지를 보고 답하는 VLM 연구. 지금까지의 X는 현장 안전과 3D 복원.",
+      "ko": "이미지를 만드는 Diffusion 모델과 이미지를 보고 답하는 VLM을 KENTECH에서 연구. 지금까지 다룬 X는 현장 안전과 3D 복원.",
       "en": "Research at KENTECH on diffusion models, which generate images, and vision-language models, which look at images and answer in words. X so far: workplace safety and 3D reconstruction."
     },
     "github": "https://github.com/son2240",
@@ -51,8 +51,8 @@ window.SITE = {
         "en": "LENS: AI that flags safety violations on smart glasses"
       },
       "summary": {
-        "ko": "15초마다 사진 한 장 촬영. 이미지를 보고 답하는 AI(VLM)가 안전 규칙별로 확인하고, 어긴 규칙은 안경에 카드로 표시. 규칙이 바뀌어도 재학습 불필요.",
-        "en": "One photo every 15 seconds. An AI model that understands images (a vision-language model, or VLM) checks it against each safety rule, and any violation appears as a card on the glasses. Changing a rule needs no retraining."
+        "ko": "별도 카메라가 15초마다 사진 한 장 촬영. 이미지를 보고 답하는 AI(VLM)가 안전 규칙마다 위반 여부를 확인하고, 어긴 규칙은 안경에 카드로 표시. 규칙이 바뀌어도 재학습 불필요.",
+        "en": "A separate camera takes one photo every 15 seconds. An AI model that understands images (a vision-language model, or VLM) checks it against each safety rule, and any violation appears as a card on the glasses. Changing a rule needs no retraining."
       },
       "cover": {
         "type": "hud",
@@ -63,15 +63,15 @@ window.SITE = {
             "where": "B3 · 2.1 m",
             "action": "통로의 물건·전선을 치우세요",
             "note": {
-              "ko": "통로가 막혔을 때: 위치, 거리, 할 일 표시",
-              "en": "It says: walkway or exit blocked, floor hazard. Position B3, 2.1 m away. Clear the objects and cables."
+              "ko": "통로가 막혔을 때: 위치(사진을 나눈 칸 번호 B3), 거리, 할 일 표시",
+              "en": "It says: walkway or exit blocked, floor hazard. Grid cell B3 of the photo, 2.1 m away. Clear the objects and cables."
             }
           },
           {
             "idle": "? 렌즈 가림",
             "note": {
-              "ko": "렌즈가 가려졌을 때: '위반 없음'으로 표시하지 않음",
-              "en": "It says “lens covered”, not “no violations”."
+              "ko": "카메라 렌즈가 가려졌을 때: '위반 없음'으로 표시하지 않음",
+              "en": "Camera lens covered: it says so instead of “no violations”."
             }
           }
         ],
@@ -87,7 +87,7 @@ window.SITE = {
             "en": "+5.1 points"
           },
           "label": {
-            "ko": "규칙 네 개 중 두 개를 따로 맞춰 오른 판정 점수(macro F1, 만점 100%). 건설 현장 사진 3,004장, 95% 구간 3.9–6.4",
+            "ko": "규칙 네 개 중 두 개를 따로 조정해 오른 판정 점수(macro F1, 만점 100%). 건설 현장 사진 3,004장, 95% 신뢰구간 3.9–6.4%p",
             "en": "gain in detection score (macro F1, out of 100%) from tuning two of the four rules; 3,004 construction-site photos, 95% CI 3.9–6.4"
           }
         },
@@ -107,8 +107,8 @@ window.SITE = {
             "en": "about $0.02"
           },
           "label": {
-            "ko": "사진 한 장을 판정하는 비용. 같은 측정",
-            "en": "to judge one photo, same measurement"
+            "ko": "사진 한 장을 판정하는 비용. 같은 사진 3장의 평균",
+            "en": "to judge one photo, average of the same 3 photos"
           }
         }
       ],
@@ -139,8 +139,8 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "Jetson에 연결한 RealSense 카메라로 촬영. 깊이 센서로 렌즈가 가려졌는지 먼저 확인",
-              "en": "A RealSense camera on a Jetson takes the photo. The depth sensor first checks whether the lens is blocked."
+              "ko": "소형 컴퓨터 Jetson에 연결한 RealSense 카메라로 촬영. 렌즈가 가려졌는지 깊이 센서로 먼저 확인",
+              "en": "A RealSense camera on a Jetson, a small computer, takes the photo. Its depth sensor first checks whether the lens is blocked."
             },
             {
               "ko": "얼굴은 흐리게, 위치나 시각 같은 촬영 정보는 삭제. 얼굴 감지기가 동작하지 않으면 그 사진은 전송하지 않음",
@@ -184,7 +184,7 @@ window.SITE = {
               },
               {
                 "label": {
-                  "ko": "얼굴 지우기",
+                  "ko": "얼굴 가리기",
                   "en": "Blur faces"
                 },
                 "note": {
@@ -192,7 +192,7 @@ window.SITE = {
                   "en": "Metadata removed too"
                 },
                 "stop": {
-                  "ko": "고장 나면 중단",
+                  "ko": "감지기가 멈추면 중단",
                   "en": "Stop if the detector fails"
                 }
               },
@@ -202,8 +202,8 @@ window.SITE = {
                   "en": "Judge rules"
                 },
                 "note": {
-                  "ko": "VLM이 규칙 8개 확인",
-                  "en": "The VLM checks 8 rules"
+                  "ko": "VLM이 사무실 규칙 8개 확인",
+                  "en": "The VLM checks 8 office rules"
                 }
               },
               {
@@ -230,16 +230,16 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "규칙마다 '이 사진에 이런 모습이 보이는가?'라고 질문. 모델이 Yes라고 답할 확률이 점수, 0.7 이상이면 위반",
-              "en": "Each rule becomes a question: does this photo show this situation? The probability that the model answers “Yes” is the score; at 0.7 or above, the rule counts as violated."
+              "ko": "규칙마다 '이 사진에 이런 모습이 보이는가?'라고 질문. 점수가 0.7 이상이면 위반",
+              "en": "Each rule becomes a question: does this photo show this situation? At a score of 0.7 or above, the rule counts as violated."
             },
             {
-              "ko": "규칙 네 개는 문장을 하나씩 따로, 나머지 네 개는 한 번에 질문",
-              "en": "Four rules are asked one statement at a time; the other four are asked together in a single call."
+              "ko": "규칙 8개 중 4개는 문장 하나씩 따로 질문, 나머지 4개는 한 번에 묶어 질문",
+              "en": "Four of the 8 rules are asked one statement at a time; the other four are asked together in a single call."
             },
             {
-              "ko": "일부 규칙은 조건을 한 번 더 확인. 확실하지 않으면 '?'로 낮춤",
-              "en": "For some rules a follow-up question checks a condition. If it isn't confirmed, the result is lowered to “?”."
+              "ko": "규칙 3개는 위반이 의심되면 조건을 한 번 더 확인. 확실하지 않으면 위반 대신 '?'(애매함)로 표시",
+              "en": "For three rules, a suspected violation triggers a follow-up question about a condition. If that isn't confirmed, the card shows “?” (unclear) instead of a violation."
             },
             {
               "ko": "점수를 얻지 못하면 0점이 아니라 '판정 실패'로 표시. 확인하지 못한 규칙이 '안전'으로 바뀌는 일 방지",
@@ -249,25 +249,25 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "규칙 두 개를 따로 맞추자 점수 상승",
+            "ko": "두 규칙만 따로 조정해 점수 상승",
             "en": "Tuning two of the rules raised the score"
           },
           "body": [
             {
-              "ko": "건설 현장 사진과 규칙 네 개로 두 방식 비교. 네 규칙을 한 번에 묻는 방식과, 그중 두 규칙만 바꾼 방식",
-              "en": "Two ways of asking, compared on construction-site photos and four rules: all four in a single call, or the same with two of them changed."
+              "ko": "건설 현장 사진과 규칙 네 개(장비의 8개와 별개)로 두 방식 비교. 첫 번째는 네 규칙을 한 번에 묻기, 두 번째는 그중 두 규칙만 따로 조정",
+              "en": "Two ways of asking, compared on construction-site photos and four rules (separate from the device's 8). The first asks all four in a single call; the second tunes two of them."
             },
             {
-              "ko": "바꾼 내용: 보호구 규칙은 문장 네 개로 나눠 질문, 굴착부 규칙은 더 엄격한 판정 기준",
-              "en": "The changes: the protective-gear rule is split into four separate questions, and the excavation rule gets a stricter threshold."
+              "ko": "바꾼 내용: 보호구 규칙은 문장 네 개로 나눠 질문, 구덩이 가장자리 난간 규칙은 더 엄격한 판정 기준",
+              "en": "The changes: the protective-gear rule is split into four separate questions, and the rule on guardrails at excavation edges gets a stricter threshold."
             },
             {
-              "ko": "1차 시험(테스트 사진 228장)의 규칙별 결과에서 나온 조합. 후보 네 개 비교와 기준값 선택에는 훈련용 사진만 사용",
-              "en": "The idea came from the per-rule results of a first round on 228 of the test photos. Comparing four candidate methods and setting the thresholds used training photos only."
+              "ko": "두 번째 방식은 1차 시험(테스트 사진 228장)의 규칙별 결과를 보고 떠올린 조합. 후보 네 개 비교와 기준값 선택에는 훈련용 사진만 사용",
+              "en": "The idea for the second way came from the per-rule results of a first round on 228 of the test photos. Comparing four candidate methods and setting the thresholds used training photos only."
             },
             {
-              "ko": "계획을 커밋으로 고정한 뒤 테스트 사진 3,004장 전체에서 한 번 실행. 두 번째 방식이 5.1%p 높음",
-              "en": "I committed the plan, then ran the comparison once on all 3,004 test photos. The second way scored 5.1 points higher."
+              "ko": "계획을 Git에 기록해 고정한 뒤 테스트 사진 3,004장 전체에서 한 번 실행. 두 번째 방식이 5.1%p 높음",
+              "en": "I recorded the plan in Git, then ran the comparison once on all 3,004 test photos. The second way scored 5.1 points higher."
             },
             {
               "ko": "macro F1: 놓친 위반과 잘못된 경보를 함께 따진 규칙별 점수의 평균",
@@ -289,8 +289,8 @@ window.SITE = {
             "rows": [
               {
                 "label": {
-                  "ko": "두 규칙 조정 − 한 번에 묻기",
-                  "en": "Two rules tuned − one call"
+                  "ko": "두 번째 방식 − 첫 번째 방식",
+                  "en": "Second way − first way"
                 },
                 "value": 5.1,
                 "lo": 3.9,
@@ -298,7 +298,7 @@ window.SITE = {
               }
             ],
             "caption": {
-              "ko": "macro F1 차이와 95% 구간, p < 0.001. ConstructionSite 10k 테스트 사진 전체에서 측정",
+              "ko": "macro F1 차이와 95% 신뢰구간, p < 0.001. ConstructionSite 10k 테스트 사진 전체에서 측정",
               "en": "Difference in macro F1 with its 95% interval, p < 0.001, on the full ConstructionSite 10k test split."
             }
           }
@@ -310,11 +310,11 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "3,004장에는 1차에서 이미 본 228장 포함. 드문 규칙을 어긴 사진 108장도 모두 그 228장 안에 있어, 새로운 증거는 주로 나머지 2,776장",
-              "en": "The 3,004 photos include the 228 already used in round one. All 108 photos that break the rarer rules were among those, so the new evidence comes mostly from the other 2,776."
+              "ko": "3,004장에는 1차에서 이미 본 228장 포함. 드물게 어기는 세 규칙의 위반 사진 108장도 모두 그 228장 안에 있어, 새로운 증거는 주로 나머지 2,776장",
+              "en": "The 3,004 photos include the 228 already used in round one. All 108 photos that break one of the three rarely broken rules were among those, so the new evidence comes mostly from the other 2,776."
             },
             {
-              "ko": "질문을 나눈 효과와 기준을 바꾼 효과의 합. 기준값을 고른 훈련 사진 593장에서 macro F1은 24.0%, 기준만 바꾸면 27.6%, 질문까지 나누면 30.6%",
+              "ko": "5.1%p는 질문을 나눈 효과와 기준을 바꾼 효과의 합. 기준값을 고른 훈련 사진 593장에서 macro F1은 원래 방식 24.0%, 기준만 바꾸면 27.6%, 질문까지 나누면 30.6%",
               "en": "The gain combines two changes, splitting a question and moving a threshold. On the 593 training photos used to pick the threshold, moving it alone took macro F1 from 24.0% to 27.6%; splitting the question as well took it to 30.6%."
             },
             {
@@ -330,7 +330,7 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "사무실 사진에서의 정확도. 위 비교는 건설 현장 사진과 gpt-4.1의 결과, 지금 장비는 다른 모델로 사무실 규칙 판정",
+              "ko": "사무실 사진에서의 정확도. 위 비교는 gpt-4.1로 건설 현장 사진을 판정한 결과이고, 지금 장비는 다른 모델로 사무실 규칙을 판정",
               "en": "Accuracy on office photos. The comparison above used construction-site photos and gpt-4.1; the device now judges office rules with a different model."
             },
             {
@@ -354,7 +354,7 @@ window.SITE = {
           "en": "A team capstone. I worked on the judging method, the evaluation and the device software."
         },
         {
-          "ko": "규칙을 질문으로 바꾸는 방식과 비교 실험 설계. 마지막 시험 전에 계획 고정",
+          "ko": "규칙을 질문으로 바꾸는 방식 설계, 비교 실험 설계. 마지막 시험 전에 계획 고정",
           "en": "I designed the comparison experiments and the way rules become questions, and locked in the plan before the final test run."
         },
         {
@@ -379,8 +379,8 @@ window.SITE = {
         "en": "Does a more accurate mirror plane improve 3D reconstruction?"
       },
       "summary": {
-        "ko": "거울에 비친 모습을 두 번째 카메라로 쓰면 사진 한 장으로 3D 복원 가능. 거울 방향을 구하는 새 방법은 16장면 중 9장면에서 더 정확했지만 3D 결과는 개선 없음. 정답 방향을 넣어도 마찬가지.",
-        "en": "Treat a mirror reflection as a second camera and one photo is enough to rebuild a scene in 3D. My new way to find the mirror's direction was more accurate in 9 of 16 scenes, yet the 3D result didn't improve. Even the true direction didn't help."
+        "ko": "거울을 두 번째 카메라로 쓰면 사진 한 장으로 3D 복원 가능. 거울 방향을 구하는 새 방법은 16장면 중 9장면에서 더 정확했지만 3D 결과는 개선 없음. 정답 방향을 넣어도 마찬가지.",
+        "en": "Treat a mirror as a second camera and one photo is enough to rebuild a scene in 3D. My new way to find the mirror's direction was more accurate in 9 of 16 scenes, yet the 3D result didn't improve. Even the true direction didn't help."
       },
       "cover": {
         "type": "image",
@@ -392,15 +392,15 @@ window.SITE = {
           "en": "A living room with a mirror. Green lines joining objects to their reflections meet at one point outside the photo on the left; red lines are wrong matches that were filtered out."
         },
         "caption": {
-          "ko": "초록 선이 모이는 점으로 거울 방향 계산. 빨간 선은 걸러 낸 틀린 짝. 장면: Reflect3r 합성 데이터셋",
-          "en": "The point where the green lines meet gives the mirror's direction. Red lines are wrong matches that were filtered out. Scene: Reflect3r synthetic dataset."
+          "ko": "실제 물체와 거울 속 모습을 이은 초록 선이 모이는 점으로 거울 방향 계산. 빨간 선은 잘못 이어 걸러 낸 선. 장면: Reflect3r 합성 데이터셋(컴퓨터 그래픽)",
+          "en": "Green lines join objects to their reflections; the point where they meet gives the mirror's direction. Red lines are wrong matches that were filtered out. Scene: Reflect3r synthetic dataset (computer graphics)."
         }
       },
       "metrics": [
         {
           "value": "0.74°",
           "label": {
-            "ko": "거울 방향 오차의 중앙값. 기존 방법은 2.05° (16장면 중 맞춘 10장면)",
+            "ko": "거울 방향 오차의 중앙값. 기존 방법은 2.05° (16장면 중 새 방법이 성공한 10장면 기준)",
             "en": "median error in the mirror's direction; the original method had 2.05° (in the 10 of 16 scenes where mine worked)"
           }
         },
@@ -417,8 +417,8 @@ window.SITE = {
             "en": "+0.02 points"
           },
           "label": {
-            "ko": "3D 복원 점수의 차이. p = 0.67로 의미 있는 차이를 찾지 못함",
-            "en": "difference in 3D reconstruction score; p = 0.67, no significant difference found"
+            "ko": "기존 방법과 비교한 3D 복원 점수 변화. p = 0.67로 의미 있는 차이를 찾지 못함",
+            "en": "change in 3D reconstruction score against the original method; p = 0.67, no significant difference found"
           }
         }
       ],
@@ -460,7 +460,7 @@ window.SITE = {
               "en": "Lines from each object to its reflection all meet at one point. Find that vanishing point and you can compute the mirror's direction without knowing any depth."
             },
             {
-              "ko": "사진과, 좌우를 뒤집은 거울 부분에서 같은 지점을 찾아 짝짓기. 틀린 짝은 RANSAC으로 제거",
+              "ko": "원본 사진과 좌우로 뒤집은 거울 부분에서 같은 지점끼리 짝짓기. 틀린 짝은 RANSAC으로 제거",
               "en": "Points are matched between the photo and its flipped mirror region; RANSAC removes the wrong matches."
             },
             {
@@ -602,16 +602,16 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "본 실험 결과를 보기 전에 가설과 판정 기준을 커밋으로 고정. 두 방법의 3D 복원 점수에서 의미 있는 차이를 찾지 못함",
-              "en": "I committed the hypothesis and the decision rule before seeing the results of the main experiments. I found no significant difference between the two methods' 3D scores."
+              "ko": "본 실험 결과를 보기 전에 가설과 판정 기준을 Git에 기록해 고정. 두 방법의 3D 복원 점수(정답과 1cm 안이면 맞은 것으로 본 F1)에서 의미 있는 차이를 찾지 못함",
+              "en": "I recorded the hypothesis and the decision rule in Git before seeing the results of the main experiments. I found no significant difference between the two methods' 3D scores (F1, where a point within 1 cm of the truth counts as correct)."
             },
             {
-              "ko": "정답 거울 방향을 넣어도 점수는 오르지 않음. 기존 방법 정도의 오차에서, 3D 품질을 막는 것은 거울 방향의 정확도가 아니라는 뜻",
+              "ko": "정답 거울 방향을 넣어도 점수는 오르지 않음. 기존 방법 정도의 오차라면, 3D 품질의 걸림돌은 거울 방향의 정확도가 아니라는 뜻",
               "en": "Even feeding in the mirror's true direction didn't raise the score. At the original method's level of error, the accuracy of the direction isn't what holds the 3D quality back."
             },
             {
-              "ko": "정답 방향을 일부러 기울이는 실험도 사전 등록. 많이 기울일수록 점수 하락. 보조 지표(5cm 기준)로는 2°까지 거의 그대로, 5°와 10°에서는 하락",
-              "en": "I also pre-registered a test that tilts the true direction on purpose. The more tilt, the lower the score. On the secondary 5 cm score, tilts of up to 2° changed almost nothing; 5° and 10° lowered it."
+              "ko": "정답 방향을 일부러 기울이는 실험도 계획을 미리 고정하고 진행. 많이 기울일수록 점수 하락. 보조 지표(5cm 기준)로는 2°까지 거의 그대로, 5°와 10°에서는 하락",
+              "en": "Another test, also fixed in advance, tilted the true direction on purpose. The more tilt, the lower the score. On the secondary 5 cm score, tilts of up to 2° changed almost nothing; 5° and 10° lowered it."
             },
             {
               "ko": "기존 방법의 오차가 이미 16장면 중 13장면에서 3° 이내. 방향을 더 정확히 구해도 얻을 것이 거의 없었던 것으로 보임",
@@ -659,14 +659,14 @@ window.SITE = {
               }
             ],
             "caption": {
-              "ko": "1cm 기준 F1의 차이와 95% 구간. 모든 구간이 0을 포함. 첫 줄: 거울 유리를 뺀 장면 전체의 점수. 아래 두 줄: 두 번째 카메라를 거울 평면에 맞춰 고정한 변형에서, 거울로만 보이는 공간의 점수",
+              "ko": "1cm 기준 F1의 차이와 95% 신뢰구간. 모든 구간이 0을 포함. 첫 줄: 거울 유리를 뺀 장면 전체의 점수. 아래 두 줄: 두 번째 카메라를 거울 평면에 맞춰 고정했을 때, 거울로만 보이는 공간의 점수",
               "en": "Difference in F1 at 1 cm with 95% intervals. Every interval includes zero. The first row scores the whole scene without the mirror glass. The lower two use a variant that fixes the second camera to the mirror plane, and score the space seen only through the mirror."
             }
           }
         },
         {
           "title": {
-            "ko": "자기 답을 채점하던 첫 평가 점수",
+            "ko": "자기 답을 스스로 채점하던 첫 평가 방식",
             "en": "My first metric was grading its own answers"
           },
           "body": [
@@ -675,7 +675,7 @@ window.SITE = {
               "en": "The paper's evaluation code isn't public, so I wrote my own."
             },
             {
-              "ko": "첫 버전은 각 방법이 계산한 거울 평면으로 위치를 맞추고, 같은 평면으로 채점까지 하는 구조",
+              "ko": "첫 버전은 각 방법이 계산한 거울 평면으로 3D 결과의 위치를 맞추고, 같은 평면으로 채점까지 하는 구조",
               "en": "My first version aligned the result using each method's own mirror plane and then scored it with that same plane."
             },
             {
@@ -691,7 +691,7 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "합성 장면 16개에서만, 카메라 초점 거리의 정답을 넣고 확인. 실제 사진에서는 결론이 달라질 수 있음",
+              "ko": "합성 장면 16개에서만 확인. 카메라 초점 거리도 정답값 사용. 실제 사진에서는 결론이 달라질 수 있음",
               "en": "I tested only 16 synthetic scenes, using the true focal length. The conclusion may differ on real photos."
             },
             {
@@ -699,7 +699,7 @@ window.SITE = {
               "en": "I also chose the new method's settings while looking at the same 16 scenes, so its accuracy may look better than it really is."
             },
             {
-              "ko": "평가 방식을 직접 만들어 논문 수치와 바로 비교할 수 없음",
+              "ko": "평가 방식을 직접 만들어 논문 수치와 바로 비교 불가",
               "en": "I wrote the evaluation myself, so the scores can't be compared directly with the paper's."
             }
           ]
@@ -711,7 +711,7 @@ window.SITE = {
           "en": "A team project in a computer vision course. I implemented the new method and did the experiments and the analysis."
         },
         {
-          "ko": "첫 평가 점수의 문제를 찾아 교체. 가설과 판정 기준을 고정한 다음 본 실험 실행",
+          "ko": "첫 평가 방식의 문제를 찾아 교체. 가설과 판정 기준을 고정한 다음 본 실험 실행",
           "en": "I found the flaw in my first metric and replaced it, then locked in the hypotheses and decision rules before running the main experiments."
         },
         {
@@ -732,7 +732,7 @@ window.SITE = {
         "en": "Several AI coding agents, one team in Slack"
       },
       "summary": {
-        "ko": "Claude Code, Codex 같은 AI 코딩 에이전트를 여러 개 띄우고 Slack으로 일을 맡기고 넘겨받는 도구. 핵심은 에이전트끼리 끝없이 서로를 깨우지 못하게 막는 규칙.",
+        "ko": "Claude Code, Codex 같은 AI 코딩 에이전트를 여러 개 띄우고 Slack으로 일을 맡기고 넘겨받는 도구. 핵심은 에이전트끼리 서로를 끝없이 깨워 실행시키는 일을 막는 규칙.",
         "en": "Run several AI coding agents, such as Claude Code and Codex, and hand work back and forth in Slack. At its core is a rule that keeps agents from endlessly waking each other up."
       },
       "cover": {
@@ -769,24 +769,24 @@ window.SITE = {
               "en": "Wakes up and builds it"
             },
             "stop": {
-              "ko": "답장은 아무도 못 깨움",
+              "ko": "답장해도 아무도 안 깨어남",
               "en": "Its reply wakes no one"
             }
           }
         ],
         "caption": {
-          "ko": "사람이 깨운 에이전트는 다른 에이전트를 깨울 수 있지만, 그렇게 깨어난 에이전트는 아무도 못 깨움. 답장은 다음에 읽을 자료로 보관",
+          "ko": "사람이 깨운 에이전트는 다른 에이전트를 깨울 수 있음. 에이전트가 깨운 에이전트는 다른 에이전트를 깨울 수 없고, 답장은 다음에 읽을 자료로 보관",
           "en": "An agent woken by a person can wake other agents, but an agent woken by another agent can wake no one. Its reply waits to be read later."
         }
       },
       "metrics": [
         {
           "value": {
-            "ko": "1단계",
+            "ko": "최대 1단계",
             "en": "1 step"
           },
           "label": {
-            "ko": "에이전트가 에이전트를 깨우는 연쇄의 최대 길이. 긴급 글은 따로 상한이 있음",
+            "ko": "에이전트가 에이전트를 깨우는 연쇄의 길이. 긴급 글은 따로 상한이 있음",
             "en": "longest chain of agents waking agents; urgent posts have their own cap"
           }
         },
@@ -838,13 +838,13 @@ window.SITE = {
       "story": [
         {
           "title": {
-            "ko": "글 내용만으로는 시작되지 않는 연쇄",
+            "ko": "글 내용만으로는 연쇄를 시작할 수 없음",
             "en": "What a post says can't start a chain"
           },
           "body": [
             {
-              "ko": "에이전트가 쓴 글마다, 그 글이 나오기까지 에이전트끼리 몇 번 넘겼는지 표시. 글 내용이 아니라 감시 프로그램의 기록에서 나오는 값",
-              "en": "Every agent post carries a mark saying how many hand-offs led to it. The mark comes from the watcher program's records, not from the text."
+              "ko": "에이전트가 쓴 글마다, 그 글이 나오기까지 에이전트끼리 일을 몇 번 넘겼는지 표시. 글 내용이 아니라, Slack을 지켜보는 감시 프로그램의 기록에서 나오는 값",
+              "en": "Every agent post carries a mark saying how many hand-offs led to it. The mark comes from the records of the watcher, the program that follows Slack, not from the text."
             },
             {
               "ko": "표시가 없거나 맞지 않는 글은 아무도 깨우지 못함. 누군가 가짜 글을 섞어 넣어도 연쇄는 시작되지 않음",
@@ -854,17 +854,17 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "기다리는 동안에는 거의 없는 비용",
+            "ko": "기다리는 동안 비용은 거의 0",
             "en": "Waiting costs next to nothing"
           },
           "body": [
             {
-              "ko": "감시 프로그램이 Slack을 지켜보다가 할 일이 생긴 에이전트만 깨움",
-              "en": "The watcher follows Slack and wakes only the agent that has work."
+              "ko": "감시 프로그램은 할 일이 생긴 에이전트만 깨움",
+              "en": "The watcher wakes only the agent that has work."
             },
             {
-              "ko": "시간당, 하루당 상한. STOP 파일 하나로 에이전트끼리 깨우는 일 전부 중단",
-              "en": "There are hourly and daily caps, and a single STOP file keeps agents from waking each other at all."
+              "ko": "에이전트끼리 깨우는 횟수에 시간당, 하루당 상한. STOP 파일을 만들면 에이전트끼리는 전혀 깨우지 못함",
+              "en": "Wakes between agents have hourly and daily caps, and creating a STOP file blocks them all."
             },
             {
               "ko": "사람이 3시간 동안 글을 쓰지 않으면 긴급 글 말고는 자동 정지",
@@ -874,8 +874,8 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "채팅 대신 작업 대장",
-            "en": "A ledger instead of chat"
+            "ko": "채팅과 따로 남기는 작업 기록",
+            "en": "A task record kept outside the chat"
           },
           "body": [
             {
@@ -899,8 +899,8 @@ window.SITE = {
               "en": "Before releasing 0.1.0 I had AI agents review the whole codebase again. They found a hole: another Slack app could get through by copying an agent's name."
             },
             {
-              "ko": "공용 봇이 직접 쓴 글만 믿도록 수정. 테스트는 56개에서 119개로 증가",
-              "en": "Now only posts from the shared bot itself count. The tests grew from 56 to 119."
+              "ko": "에이전트들이 함께 쓰는 봇이 직접 올린 글만 믿도록 수정. 테스트는 56개에서 119개로 증가",
+              "en": "Now only posts made by the bot the agents share are trusted. The tests grew from 56 to 119."
             }
           ]
         },
@@ -956,8 +956,8 @@ window.SITE = {
           "en": "The editor with a heading of a sample café site selected: resize handles around it, and a panel for font and color on the left."
         },
         "caption": {
-          "ko": "제목을 클릭해 고른 화면. 함께 들어 있는 예시 카페 사이트",
-          "en": "A heading selected by clicking, on the café site that ships as an example."
+          "ko": "편집기에 들어 있는 예시 카페 사이트에서 제목을 클릭한 화면",
+          "en": "A heading selected by clicking, on the example café site that comes with the editor."
         }
       },
       "metrics": [
@@ -1027,7 +1027,7 @@ window.SITE = {
               "en": "If files change after you confirm, it refuses to upload."
             },
             {
-              "ko": "공개 후: 바뀐 파일을 실제 사이트에서 모두 내려받아 올린 것과 대조",
+              "ko": "공개 후: 바뀐 파일을 실제 사이트에서 모두 다시 받아, 올린 파일과 같은지 대조",
               "en": "After: it downloads every changed file from the live site and compares it with what was uploaded."
             }
           ],
@@ -1088,8 +1088,8 @@ window.SITE = {
                   "en": "Upload"
                 },
                 "note": {
-                  "ko": "서버로 보내기",
-                  "en": "Send to the server"
+                  "ko": "바뀐 파일만",
+                  "en": "Changed files only"
                 }
               },
               {
@@ -1111,7 +1111,7 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "고친 곳만 변경",
+            "ko": "고친 곳 말고는 그대로",
             "en": "Only what you edit changes"
           },
           "body": [
@@ -1127,16 +1127,16 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "내 컴퓨터에서만 열리는 서버",
+            "ko": "내 컴퓨터에서만 열리는 편집기",
             "en": "It only opens on your computer"
           },
           "body": [
             {
-              "ko": "127.0.0.1에서만 열리고, 접속할 때마다 토큰 확인",
-              "en": "The server listens only on 127.0.0.1 and checks a token on every request."
+              "ko": "편집기 주소는 127.0.0.1(내 컴퓨터 전용). 요청마다 토큰 확인",
+              "en": "The editor listens only on 127.0.0.1, your own computer, and checks a token on every request."
             },
             {
-              "ko": "공개용 비밀번호는 프로젝트 폴더나 브라우저에 저장하지 않음",
+              "ko": "사이트를 올릴 때 쓰는 비밀번호는 프로젝트 폴더나 브라우저에 저장하지 않음",
               "en": "Publishing passwords are never stored in the project folder or the browser."
             }
           ]
@@ -1217,8 +1217,8 @@ window.SITE = {
           "en": "Experiments"
         },
         "v": {
-          "ko": "본 실험 전에 가설과 판정 기준을 커밋으로 고정",
-          "en": "Hypothesis and decision rule committed before each main experiment"
+          "ko": "본 실험 전에 가설과 판정 기준을 Git에 기록해 고정(사전 등록)",
+          "en": "Hypothesis and decision rule recorded in Git before each main experiment (pre-registration)"
         }
       },
       {
@@ -1258,11 +1258,11 @@ window.SITE = {
           "en": "Pre-registration"
         },
         {
-          "ko": "부트스트랩 구간",
+          "ko": "부트스트랩 신뢰구간",
           "en": "Bootstrap intervals"
         },
         {
-          "ko": "쌍 비교 검정",
+          "ko": "대응표본 검정",
           "en": "Paired tests"
         }
       ]
