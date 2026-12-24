@@ -80,8 +80,8 @@ window.SITE = {
         {
           "value": "+5.1%p",
           "label": {
-            "ko": "규칙별로 질문을 바꿔 오른 macro F1. 테스트 사진 3,004장 전체, 95% 구간 3.9–6.4",
-            "en": "macro F1 gained by asking each rule in its own way, on all 3,004 test photos (95% CI 3.9–6.4)"
+            "ko": "규칙별로 질문을 바꿔 오른 macro F1. 건설 현장 사진 3,004장, 95% 구간 3.9–6.4",
+            "en": "macro F1 gained by asking each rule in its own way, on 3,004 construction-site photos (95% CI 3.9–6.4)"
           }
         },
         {
@@ -229,8 +229,8 @@ window.SITE = {
               "en": "I compared two ways of asking, on construction-site photos. One asks about every rule in a single call. The other splits the protective-gear rule into four separate questions and gives the excavation rule its own threshold."
             },
             {
-              "ko": "질문 방식과 기준값은 훈련용 사진에서만 골랐습니다. 비교 계획을 커밋으로 고정한 다음, 테스트 사진 3,004장 전체에서 한 번만 돌렸습니다. 나눠 묻는 쪽이 5.1%p 높았습니다.",
-              "en": "The questions and thresholds were chosen on training photos only. I committed the comparison plan, then ran it once on all 3,004 test photos. Splitting the questions scored 5.1 points higher."
+              "ko": "이 조합은 1차 시험의 규칙별 결과를 보고 떠올렸습니다. 1차에서는 테스트 사진 가운데 228장을 썼습니다. 그다음 후보 네 개를 비교하고 기준값을 정하는 일은 훈련용 사진으로만 했습니다. 계획을 커밋으로 고정한 뒤 테스트 사진 3,004장 전체에서 한 번 돌렸고, 나눠 묻는 쪽이 5.1%p 높았습니다.",
+              "en": "The idea came from the per-rule results of a first round on 228 of the test photos. From there, comparing the four candidates and setting the thresholds used training photos only. I committed the plan, then ran it once on all 3,004 test photos. Splitting the questions scored 5.1 points higher."
             }
           ],
           "figure": {
@@ -264,13 +264,29 @@ window.SITE = {
         },
         {
           "title": {
+            "ko": "5.1%p를 읽을 때 알아 둘 것",
+            "en": "How to read that 5.1"
+          },
+          "body": [
+            {
+              "ko": "3,004장에는 1차에서 이미 본 228장이 들어 있습니다. 드문 규칙을 어긴 사진 108장도 모두 그때 쓴 것이라, 새로운 증거는 주로 나머지 2,776장에서 나옵니다.",
+              "en": "The 3,004 photos include the 228 already used in round one. All 108 photos that break the rarer rules were among those, so the new evidence comes mostly from the other 2,776."
+            },
+            {
+              "ko": "점수 자체도 아직 낮습니다. 확인용으로 따로 둔 훈련 사진 592장에서는 macro F1이 23.5%에서 28.7%로 올랐습니다.",
+              "en": "The scores themselves are still low. On 592 training photos held back for confirmation, macro F1 went from 23.5% to 28.7%."
+            }
+          ]
+        },
+        {
+          "title": {
             "ko": "아직 모르는 것",
             "en": "What I don't know yet"
           },
           "body": [
             {
-              "ko": "위 결과는 건설 현장 사진에서 나온 것입니다. 사무실 사진에서 얼마나 정확한지는 아직 재지 않았습니다. 실제 장비로는 사진 3장을 시험했고, 얼굴 감지기가 얼굴을 놓치는 비율도 아직 확인하지 못했습니다.",
-              "en": "That result comes from construction-site photos. I haven't measured accuracy on office photos yet. The real device has processed three photos so far, and I don't yet know how often the face detector misses a face."
+              "ko": "이 비교는 건설 현장 사진과 gpt-4.1로 했습니다. 지금 장비는 다른 모델로 사무실 규칙을 판정하는데, 사무실 사진에서 얼마나 정확한지는 아직 재지 않았습니다. 실제 장비로는 사진 3장을 시험했고, 얼굴 감지기가 얼굴을 놓치는 비율도 아직 확인하지 못했습니다.",
+              "en": "That comparison used construction-site photos and gpt-4.1. The device now judges office rules with a different model, and I haven't measured its accuracy on office photos yet. The real device has processed three photos so far, and I don't yet know how often the face detector misses a face."
             }
           ]
         }
@@ -281,8 +297,8 @@ window.SITE = {
           "en": "This is a team capstone. I worked on the judging method, the evaluation and the device software."
         },
         {
-          "ko": "규칙을 질문으로 바꾸는 방식과 비교 실험을 설계하고, 결과를 보기 전에 계획을 고정했습니다.",
-          "en": "I designed how rules become questions and the comparison experiments, and fixed the plan before seeing results."
+          "ko": "규칙을 질문으로 바꾸는 방식과 비교 실험을 설계하고, 마지막 시험을 돌리기 전에 계획을 고정했습니다.",
+          "en": "I designed how rules become questions and the comparison experiments, and fixed the plan before the final test run."
         },
         {
           "ko": "구현은 AI 코딩 에이전트와 함께했고, 실험 계획과 채택 기준은 직접 정했습니다.",
@@ -496,8 +512,8 @@ window.SITE = {
               }
             ],
             "caption": {
-              "ko": "장면별 거울 방향 오차. 왼쪽일수록 정확합니다. 눈금은 로그이고, 점선은 실패로 본 10°입니다.",
-              "en": "Error in the mirror's direction for each scene; further left is better. Log scale; the dashed line marks 10°, which I counted as failure."
+              "ko": "장면별 거울 방향 오차. 왼쪽일수록 정확합니다. 눈금은 로그이고, 점선은 실패로 본 10°입니다. 미리 정해 둔 검정이 아니라 나중에 살펴본 분석입니다.",
+              "en": "Error in the mirror's direction for each scene; further left is better. Log scale; the dashed line marks 10°, which I counted as failure. This chart is a follow-up analysis, not one of the pre-registered tests."
             }
           }
         },
@@ -512,8 +528,8 @@ window.SITE = {
               "en": "I committed the hypothesis and the decision rule before looking at any result. The two methods scored practically the same."
             },
             {
-              "ko": "정답 거울 평면을 그대로 넣어도 점수가 오르지 않았습니다. 이 방법에서 3D 품질을 막고 있는 것은 거울 평면의 정확도가 아니라는 뜻입니다.",
-              "en": "Even feeding in the true mirror plane didn't raise the score. In this method, the accuracy of the mirror plane isn't what holds the 3D quality back."
+              "ko": "정답 거울 방향을 그대로 넣어도 점수가 오르지 않았습니다. 이 방법에서 3D 품질을 막고 있는 것은 거울 방향의 정확도가 아니라는 뜻입니다.",
+              "en": "Even feeding in the mirror's true direction didn't raise the score. In this method, how accurately the mirror is located isn't what holds the 3D quality back."
             }
           ],
           "figure": {
@@ -548,8 +564,8 @@ window.SITE = {
               },
               {
                 "label": {
-                  "ko": "정답 평면 − 기존 (카메라 고정)",
-                  "en": "True plane − original (camera fixed)"
+                  "ko": "정답 방향 − 기존 (카메라 고정)",
+                  "en": "True direction − original (camera fixed)"
                 },
                 "value": -0.25,
                 "lo": -0.65,
