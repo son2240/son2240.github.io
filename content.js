@@ -815,8 +815,8 @@ window.SITE = {
       ],
       "role": [
         {
-          "ko": "매일 쓰는 개인 개발 환경의 핵심 구조를 독립된 도구로 다시 만들어 공개했습니다.",
-          "en": "I rebuilt the core of a setup I use every day as a standalone tool and released it."
+          "ko": "매일 쓰던 개인 개발 환경의 핵심 구조를 독립된 도구로 다시 만들어 공개했습니다.",
+          "en": "I rebuilt the core of a setup I used every day as a standalone tool and released it."
         },
         {
           "ko": "구현은 Claude Code와 Codex에 맡기고, 설계와 검토, 운영은 직접 했습니다.",
