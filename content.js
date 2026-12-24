@@ -344,7 +344,7 @@ window.SITE = {
           "value": "0.74°",
           "label": {
             "ko": "거울 방향 오차의 중앙값. 기존 방법은 2.05° (16장면 중 맞춘 10장면)",
-            "en": "median error in the mirror's direction; the original method had 2.05° (10 of 16 scenes where mine held)"
+            "en": "median error in the mirror's direction; the original method had 2.05° (10 of 16 scenes where mine worked)"
           }
         },
         {
@@ -743,8 +743,8 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "감시 프로그램이 Slack을 지켜보다가 할 일이 생긴 에이전트만 깨웁니다. 시간당, 하루당 상한이 있고, STOP 파일 하나로 전부 멈출 수 있습니다. 사람이 3시간 동안 글을 쓰지 않으면 에이전트끼리 깨우는 일도 멈춥니다.",
-              "en": "The watcher follows Slack and wakes only the agent that has work. There are hourly and daily caps, a single STOP file halts everything, and if no person has posted for three hours, agents stop waking each other."
+              "ko": "감시 프로그램이 Slack을 지켜보다가 할 일이 생긴 에이전트만 깨웁니다. 시간당, 하루당 상한이 있고, STOP 파일 하나로 에이전트끼리 깨우는 일을 전부 멈출 수 있습니다. 사람이 3시간 동안 글을 쓰지 않으면 긴급 글 말고는 저절로 멈춥니다.",
+              "en": "The watcher follows Slack and wakes only the agent that has work. There are hourly and daily caps, and a single STOP file halts every wake between agents. If no person has posted for three hours, everything except urgent posts pauses by itself."
             }
           ]
         },
@@ -755,8 +755,8 @@ window.SITE = {
           },
           "body": [
             {
-              "ko": "누가 어떤 작업을 맡았고, 어떤 버전의 보고서를 누가 검토했는지 SQLite에 기록합니다. 두 에이전트가 같은 파일을 동시에 고칠 수 없고, 자기 작업을 스스로 승인할 수도 없습니다.",
-              "en": "SQLite records who owns each task and who reviewed which version of a report. Two agents can't edit the same file at once, and no agent can approve its own work."
+              "ko": "누가 어떤 작업을 맡았고, 어떤 버전의 보고서를 누가 검토했는지 SQLite에 기록합니다. 두 에이전트가 같은 파일을 동시에 맡을 수 없고, 자기 작업을 스스로 승인할 수도 없습니다.",
+              "en": "SQLite records who owns each task and who reviewed which version of a report. Two agents can't claim the same file at once, and no agent can approve its own work."
             }
           ]
         },
@@ -1146,7 +1146,7 @@ window.SITE = {
       "when": "2026.11",
       "what": {
         "ko": "LENS 최종 평가와 안경 연동",
-        "en": "LENS final evaluation and glasses link"
+        "en": "LENS final evaluation, connected to smart glasses"
       },
       "desc": {
         "ko": "테스트 사진 3,004장 전체에서 사전 등록한 비교를 마치고, 카메라에서 스마트 글래스까지 연결했습니다.",
