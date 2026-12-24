@@ -673,7 +673,7 @@ window.SITE = {
           }
         },
         {
-          "value": "56",
+          "value": "119",
           "label": {
             "ko": "인터넷 없이 도는 자동 테스트",
             "en": "automated tests that run offline"
@@ -710,20 +710,20 @@ window.SITE = {
       "story": [
         {
           "title": {
-            "ko": "에이전트는 자기 순서를 속일 수 없습니다",
-            "en": "Agents can't fake their place in line"
+            "ko": "글 내용으로는 아무도 깨울 수 없습니다",
+            "en": "What a post says can't start a chain"
           },
           "body": [
             {
-              "ko": "글마다 몇 번째로 깨어난 에이전트가 썼는지 표시가 붙습니다. 이 표시는 에이전트가 아니라 감시 프로그램이 붙입니다. 표시가 없거나 맞지 않는 글은 아무도 깨우지 못합니다. 누군가 악의적인 글을 섞어도 연쇄가 시작되지 않습니다.",
-              "en": "Every post carries a mark saying how many hand-offs led to it. A watcher program sets the mark, not the agent. A post with a missing or mismatched mark wakes no one, so a malicious post can't start a chain."
+              "ko": "글마다 몇 번째로 깨어난 에이전트가 썼는지 표시가 붙습니다. 이 표시는 글 내용이 아니라 감시 프로그램의 기록에서 나옵니다. 표시가 없거나 맞지 않는 글은 아무도 깨우지 못하므로, 누군가 악의적인 글을 섞어도 연쇄가 시작되지 않습니다.",
+              "en": "Every post carries a mark saying how many hand-offs led to it. The mark comes from the watcher's records, not from the text. A post with a missing or mismatched mark wakes no one, so a malicious post can't start a chain."
             }
           ]
         },
         {
           "title": {
-            "ko": "기다리는 동안에는 비용이 들지 않습니다",
-            "en": "Waiting costs nothing"
+            "ko": "기다리는 동안에는 비용이 거의 들지 않습니다",
+            "en": "Waiting costs next to nothing"
           },
           "body": [
             {
@@ -741,6 +741,30 @@ window.SITE = {
             {
               "ko": "누가 어떤 작업을 맡았고, 어떤 버전의 보고서를 누가 검토했는지 SQLite에 기록합니다. 두 에이전트가 같은 파일을 동시에 고칠 수 없고, 자기 작업을 스스로 승인할 수도 없습니다.",
               "en": "SQLite records who owns each task and who reviewed which version of a report. Two agents can't edit the same file at once, and no agent can approve its own work."
+            }
+          ]
+        },
+        {
+          "title": {
+            "ko": "이름만 흉내 내면 통과하던 구멍",
+            "en": "A copied name used to get through"
+          },
+          "body": [
+            {
+              "ko": "0.1.0을 내기 전에 코드를 전부 다시 검토했습니다. 다른 Slack 앱이 에이전트 이름을 흉내 내면 통과하는 구멍이 나와, 공용 봇이 직접 쓴 글만 믿도록 고쳤습니다. 테스트는 56개에서 119개로 늘었습니다.",
+              "en": "Before releasing 0.1.0 I had all the code reviewed again. Another Slack app could get through by copying an agent's name, so now only posts from the shared bot itself count. The tests grew from 56 to 119."
+            }
+          ]
+        },
+        {
+          "title": {
+            "ko": "한계",
+            "en": "Limits"
+          },
+          "body": [
+            {
+              "ko": "실수로 생기는 연쇄와 밖에서 섞여 든 글은 막지만, 일부러 규칙을 우회하는 에이전트까지 막지는 못합니다. 모든 에이전트가 같은 봇 토큰을 쓰기 때문입니다.",
+              "en": "It stops accidental loops and injected posts, but not an agent that deliberately works around the rules, because every agent holds the same bot token."
             }
           ]
         }
@@ -773,9 +797,12 @@ window.SITE = {
       },
       "cover": {
         "type": "image",
-        "src": "assets/img/site-editor.jpg",
+        "src": {
+          "ko": "assets/img/site-editor-ko.jpg",
+          "en": "assets/img/site-editor-en.jpg"
+        },
         "w": 1680,
-        "h": 720,
+        "h": 868,
         "alt": {
           "ko": "사이트 편집기 화면. 예시 카페 사이트의 제목을 클릭해 고른 모습으로, 제목 둘레에 크기 조절 손잡이가 있고 왼쪽에 글꼴과 색을 바꾸는 패널이 있다.",
           "en": "The editor with a heading of a sample café site selected: resize handles around it, and a panel for font and color on the left."
@@ -787,7 +814,7 @@ window.SITE = {
       },
       "metrics": [
         {
-          "value": "67",
+          "value": "106",
           "label": {
             "ko": "인터넷 없이 도는 자동 테스트",
             "en": "automated tests that run offline"
@@ -941,6 +968,30 @@ window.SITE = {
             {
               "ko": "서버는 127.0.0.1에서만 열리고 접속할 때마다 토큰을 확인합니다. 공개용 비밀번호는 프로젝트 폴더나 브라우저에 저장하지 않습니다.",
               "en": "The server listens only on 127.0.0.1 and checks a token on every request. Publishing passwords are never stored in the project folder or the browser."
+            }
+          ]
+        },
+        {
+          "title": {
+            "ko": "성공했는데 실패라고 나오던 버그",
+            "en": "The bug that called success a failure"
+          },
+          "body": [
+            {
+              "ko": "0.1.0을 내기 전에 코드를 전부 다시 검토했습니다. SFTP로 올리면 성공해도 실패로 표시되고 공개 기록이 남지 않는 문제가 있었는데, 기존 테스트는 이를 잡지 못했습니다. 이런 문제들을 고치면서 테스트가 67개에서 106개로 늘었습니다.",
+              "en": "Before releasing 0.1.0 I had all the code reviewed again. SFTP uploads were reported as failed even when they succeeded, and the publish was never recorded; the existing tests had missed it. Fixing problems like this took the tests from 67 to 106."
+            }
+          ]
+        },
+        {
+          "title": {
+            "ko": "한계",
+            "en": "Limits"
+          },
+          "body": [
+            {
+              "ko": "고치는 사이트의 JavaScript가 편집 화면 안에서 함께 실행됩니다. 그래서 내 사이트나 믿을 수 있는 사이트만 열어야 합니다.",
+              "en": "The JavaScript of the site you are editing also runs inside the editor, so open only your own site or one you trust."
             }
           ]
         }

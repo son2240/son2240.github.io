@@ -260,6 +260,7 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
   .site-header, .field, .next, .back { display: none !important; }
   .hero { display: block; min-height: 0; }
   .split > h2, .chapter h2 { position: static; }
+  h2, h3 { break-after: avoid; } /* a heading never stays behind on the previous page */
   .work, figure, .ledger > div { break-inside: avoid; }
   .hero-links a[href^="http"]::after, .work-links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; }
 }

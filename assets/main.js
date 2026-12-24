@@ -6,7 +6,7 @@
   var UI = {
     ko: {
       skip: "본문으로 건너뛰기", nav_projects: "프로젝트", nav_about: "소개", nav_skills: "기술", nav_timeline: "이력", nav_contact: "연락",
-      nav_aria: "페이지 안 이동", more: "자세히 보기", back: "모든 프로젝트", problem: "문제", role: "맡은 일", numbers: "주요 수치",
+      nav_aria: "페이지 안 이동", more: "과정과 결과 보기", back: "모든 프로젝트", problem: "문제", role: "맡은 일", numbers: "주요 수치",
       period: "기간", tech: "기술", links: "링크", next: "다음 프로젝트", email: "이메일", cv: "이력서 (PDF)",
       noise: "노이즈", targets: "X에 넣을 분야", field_note: "점들은 확산 모델의 실제 식대로 움직입니다. 노이즈를 직접 조절해 보세요.",
       contact_text: "연구, 협업, 채용 이야기는 이메일이 가장 빠릅니다.", footer: "직접 만든 사이트 편집기로 관리합니다",
