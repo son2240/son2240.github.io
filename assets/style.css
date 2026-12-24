@@ -233,7 +233,7 @@ figcaption { margin-top: 12px; font-size: .9375rem; line-height: 1.65; color: va
 .rows .desc { display: block; margin-top: 2px; color: var(--slate); }
 .items span:not(:last-child)::after { content: ", "; }
 .prose:not(:empty) + .rows { margin-top: 36px; }
-.prose:empty, .points li:empty { display: none; }
+.prose:empty { display: none; }
 .mail { font-size: clamp(1.375rem, 3.4vw, 2.375rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.3; overflow-wrap: normal; }
 .contact .hero-links { margin-top: 18px; }
 @media (max-width: 860px) {

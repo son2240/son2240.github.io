@@ -86,8 +86,17 @@
   function bind(n, v, path) {
     var s = t(v);
     if (/<[a-z]/i.test(s)) clear(n).appendChild(safe(s)); else n.textContent = s;
-    if (path) n.setAttribute("data-se-path", path);
+    if (path) { n.setAttribute("data-se-path", path); n.shown = n.innerHTML; }
     return n;
+  }
+  // the site editor changes the page and content.js, but not the texts this page was built from: take its edits over before building again
+  function takeEdits() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-se-path]"), function (n) {
+      if (n.innerHTML === n.shown) return;
+      var keys = n.getAttribute("data-se-path").split("."), last = keys.pop(), o = keys.reduce(function (x, k) { return x[k]; }, S);
+      var v = n.children.length ? n.innerHTML : n.textContent;
+      if (o[last] && typeof o[last] === "object") o[last][lang] = v; else o[last] = v;
+    });
   }
   function item(n, list, i) { n.setAttribute("data-se-list", list); n.setAttribute("data-se-index", String(i)); return n; }
   function url(p) { return /^(https?:|mailto:|data:|#|\/)/.test(p) ? p : ROOT + p; }
@@ -128,7 +137,7 @@
   }
   function hud(f, P) { // the LENS glasses screen, drawn like CardView.java: 480 x 480, green on black
     return el("div", { class: "hud" }, many(f.cards, function (c, i) {
-      var Q = P + "cards." + i + ".", now = "14:0" + (2 + i);
+      var Q = P + "cards." + i + ".", now = i ? "14:03:01" : "14:02:31";
       var foot = el("p", { class: "hud-foot" }, [el("span", { text: c.idle ? "" : "탭: 확인" }), el("span", { text: now }), el("span", { text: c.idle ? c.idle + " · LENS" : "● LENS" })]);
       return item(el("div", null, [
         el("div", { class: "hud-screen" + (c.idle ? " is-idle" : ""), lang: "ko" }, c.idle ? [el("p", { class: "hud-body", text: c.idle }), foot]
@@ -383,8 +392,10 @@
     function hold() { window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: "instant" }); }
     if (block && window.scrollY > 0) { hold(); requestAnimationFrame(function () { requestAnimationFrame(hold); }); } // again once everything has its layout
   }
-  // the site editor's preview keeps clicks for itself, so there the button listens one step earlier
-  $("lang-btn").addEventListener(EDITOR ? "pointerup" : "click", function () { setLang(lang === "ko" ? "en" : "ko"); });
+  function switchLang() { if (EDITOR) takeEdits(); setLang(lang === "ko" ? "en" : "ko"); }
+  // the site editor's preview keeps clicks for itself, so there the button listens one step earlier and lets the editor store an unfinished edit first
+  if (EDITOR) $("lang-btn").addEventListener("pointerup", function () { setTimeout(switchLang, 0); });
+  else $("lang-btn").addEventListener("click", switchLang);
   $("theme-btn").addEventListener("click", function () { var v = isDark() ? "light" : "dark"; root.setAttribute("data-theme", v); save("theme", v); syncTheme(); });
   window.addEventListener("pageshow", function (e) { // "Back" can restore this page as it was: take over what was chosen since
     if (!e.persisted) return;

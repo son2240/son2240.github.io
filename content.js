@@ -64,7 +64,7 @@ window.SITE = {
             "action": "통로의 물건·전선을 치우세요",
             "note": {
               "ko": "통로가 막혔을 때: 위치(사진을 나눈 칸 번호 B3), 거리, 할 일 표시",
-              "en": "It says: walkway or exit blocked, floor hazard. Grid cell B3 of the photo, 2.1 m away. Clear the objects and cables."
+              "en": "It says: walkway or exit blocked, floor hazard. Grid cell B3 of the photo, 2.1 m from the camera. Clear the objects and cables."
             }
           },
           {
@@ -151,7 +151,7 @@ window.SITE = {
               "en": "A face the detector misses can still go out unblurred."
             },
             {
-              "ko": "판정 결과는 400바이트 이하의 카드. MQTT와 Wi-Fi로 Rokid 안경에 전송, 휴대폰 불필요",
+              "ko": "판정 결과는 400바이트 이하의 카드. MQTT와 Wi-Fi로 Rokid 안경에 전송, 중간에 휴대폰 없음",
               "en": "The verdict is a card of at most 400 bytes, sent to the Rokid glasses over MQTT and Wi-Fi with no phone in between."
             }
           ],
@@ -262,8 +262,8 @@ window.SITE = {
               "en": "The changes: the protective-gear rule is split into four separate questions, and the rule on guardrails at excavation edges gets a stricter threshold."
             },
             {
-              "ko": "두 번째 방식은 1차 시험(테스트 사진 228장)의 규칙별 결과를 보고 떠올린 조합. 후보 네 개 비교와 기준값 선택에는 훈련용 사진만 사용",
-              "en": "The idea for the second way came from the per-rule results of a first round on 228 of the test photos. Comparing four candidate methods and setting the thresholds used training photos only."
+              "ko": "두 번째 방식의 조합과 시험할 기준값 네 개는 1차 시험(테스트 사진 228장)의 결과를 보고 정함. 그중 하나를 고르는 데는 훈련용 사진만 사용",
+              "en": "The idea for the second way, and the four threshold values to try, came from the results of a first round on 228 of the test photos. Choosing among four candidate methods and those values used training photos only."
             },
             {
               "ko": "계획을 Git에 기록해 고정한 뒤 테스트 사진 3,004장 전체에서 한 번 실행. 두 번째 방식이 5.1%p 높음",
@@ -354,12 +354,12 @@ window.SITE = {
           "en": "A team capstone. I worked on the judging method, the evaluation and the device software."
         },
         {
-          "ko": "규칙을 질문으로 바꾸는 방식 설계, 비교 실험 설계. 마지막 시험 전에 계획 고정",
-          "en": "I designed the comparison experiments and the way rules become questions, and locked in the plan before the final test run."
+          "ko": "사무실 규칙을 질문으로 나누는 방식은 팀과 함께 설계",
+          "en": "How the office rules become questions was designed with the team."
         },
         {
-          "ko": "구현은 AI 코딩 에이전트와 함께, 실험 계획과 채택 기준은 직접",
-          "en": "I built it with AI coding agents and set the experiment plan and acceptance criteria myself."
+          "ko": "구현은 AI 코딩 에이전트와 함께. 실험 계획과 채택 기준은 직접 결정하고, 마지막 시험 전에 고정",
+          "en": "I built it with AI coding agents. The experiment plan and the acceptance criteria were my decision, locked in before the final test run."
         }
       ]
     },
@@ -666,8 +666,8 @@ window.SITE = {
         },
         {
           "title": {
-            "ko": "자기 답을 스스로 채점하던 첫 평가 방식",
-            "en": "My first metric was grading its own answers"
+            "ko": "자기 답을 스스로 채점하던 초기 평가 방식",
+            "en": "An early metric was grading its own answers"
           },
           "body": [
             {
@@ -675,12 +675,12 @@ window.SITE = {
               "en": "The paper's evaluation code isn't public, so I wrote my own."
             },
             {
-              "ko": "첫 버전은 각 방법이 계산한 거울 평면으로 3D 결과의 위치를 맞추고, 같은 평면으로 채점까지 하는 구조",
-              "en": "My first version aligned the result using each method's own mirror plane and then scored it with that same plane."
+              "ko": "초기의 한 방식은 각 방법이 계산한 거울 평면으로 3D 결과의 위치를 맞추고, 같은 평면으로 채점까지 하는 구조",
+              "en": "One early version aligned the result using each method's own mirror plane and then scored it with that same plane."
             },
             {
-              "ko": "이 문제를 찾은 뒤 거울 유리면을 뺀 점수로 바꿔 다시 측정",
-              "en": "Once I found this, I switched to a score that leaves out the mirror glass and measured again."
+              "ko": "이 문제를 확인한 뒤 거울 유리면을 뺀 점수로 바꿔 다시 측정",
+              "en": "Once this was clear, I switched to a score that leaves out the mirror glass and measured again."
             }
           ]
         },
@@ -711,12 +711,12 @@ window.SITE = {
           "en": "A team project in a computer vision course. I implemented the new method and did the experiments and the analysis."
         },
         {
-          "ko": "첫 평가 방식의 문제를 찾아 교체. 가설과 판정 기준을 고정한 다음 본 실험 실행",
-          "en": "I found the flaw in my first metric and replaced it, then locked in the hypotheses and decision rules before running the main experiments."
+          "ko": "스스로 채점하는 초기 평가 방식을 교체. 가설과 판정 기준을 고정한 다음 본 실험 실행",
+          "en": "I replaced the early metric that graded its own answers, then locked in the hypotheses and decision rules before running the main experiments."
         },
         {
-          "ko": "구현은 AI 코딩 에이전트와 함께, 연구 설계와 결과 판단은 직접",
-          "en": "I built it with AI coding agents; the research design and the judgement of results are mine."
+          "ko": "구현은 AI 코딩 에이전트와 함께, 검정할 가설과 규칙의 결정과 결과 판단은 직접",
+          "en": "I built it with AI coding agents. I decided which hypotheses and rules to register, and the judgement of results is mine."
         }
       ]
     },
@@ -1227,8 +1227,8 @@ window.SITE = {
           "en": "Implementation"
         },
         "v": {
-          "ko": "AI 코딩 에이전트와 함께. 문제 정의, 실험 설계, 결과 판단은 직접",
-          "en": "With AI coding agents; framing the problem, designing the experiment and judging the result are my part"
+          "ko": "AI 코딩 에이전트와 함께. 문제 정의, 실험 계획 결정, 결과 판단은 직접",
+          "en": "With AI coding agents; framing the problem, deciding the experiment plan and judging the result are my part"
         }
       }
     ]
