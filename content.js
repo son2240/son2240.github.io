@@ -373,14 +373,14 @@ window.SITE = {
         "ko": "연구",
         "en": "Research"
       },
-      "period": "2026.10",
+      "period": "2026.10 – 2026.12",
       "title": {
         "ko": "거울 방향을 더 정확히 알면 3D 복원도 좋아질까?",
         "en": "Does a more accurate mirror plane improve 3D reconstruction?"
       },
       "summary": {
-        "ko": "거울을 두 번째 카메라로 쓰면 사진 한 장으로 3D 복원 가능. 거울 방향을 구하는 새 방법은 16장면 중 9장면에서 더 정확했지만 3D 결과는 개선 없음. 정답 방향을 넣어도 마찬가지.",
-        "en": "Treat a mirror as a second camera and one photo is enough to rebuild a scene in 3D. My new way to find the mirror's direction was more accurate in 9 of 16 scenes, yet the 3D result didn't improve. Even the true direction didn't help."
+        "ko": "거울을 두 번째 카메라로 쓰면 사진 한 장으로 3D 복원 가능. 거울 방향을 구하는 새 방법은 합성 장면 16개 중 9개에서 더 정확했지만 3D 결과는 개선 없음. 정답 방향을 넣어도 마찬가지. 12월에 초점 거리를 보정하자 합성 장면의 3D 점수 상승.",
+        "en": "Treat a mirror as a second camera and one photo is enough to rebuild a scene in 3D. My new way to find the mirror's direction was more accurate in 9 of 16 synthetic scenes, yet the 3D result didn't improve. Even the true direction didn't help. In December, correcting the focal length did raise the 3D score on synthetic scenes."
       },
       "cover": {
         "type": "image",
@@ -400,15 +400,8 @@ window.SITE = {
         {
           "value": "0.74°",
           "label": {
-            "ko": "거울 방향 오차의 중앙값. 기존 방법은 2.05° (16장면 중 새 방법이 성공한 10장면 기준)",
-            "en": "median error in the mirror's direction; the original method had 2.05° (in the 10 of 16 scenes where mine worked)"
-          }
-        },
-        {
-          "value": "6 / 16",
-          "label": {
-            "ko": "새 방법이 10° 넘게 틀린 장면",
-            "en": "scenes where my method was off by more than 10°"
+            "ko": "거울 방향 오차의 중앙값(기존 방법 2.05°). 새 방법이 성공한 10장면 기준. 나머지 6장면은 10° 넘게 틀림",
+            "en": "median error in the mirror's direction; the original method had 2.05°. Covers the 10 scenes where mine worked; in the other 6 it was off by more than 10°"
           }
         },
         {
@@ -417,8 +410,15 @@ window.SITE = {
             "en": "+0.02 points"
           },
           "label": {
-            "ko": "기존 방법과 비교한 3D 복원 점수 변화. p = 0.67로 의미 있는 차이를 찾지 못함",
-            "en": "change in 3D reconstruction score against the original method; p = 0.67, no significant difference found"
+            "ko": "새 거울 방향을 넣었을 때 3D 복원 점수 변화(16장면 중앙값). p = 0.67로 의미 있는 차이를 찾지 못함",
+            "en": "median change in the 3D reconstruction score over 16 scenes with the new mirror direction; p = 0.67, no significant difference found"
+          }
+        },
+        {
+          "value": "3.1 → 6.3%",
+          "label": {
+            "ko": "초점 거리 보정 전후의 3D 복원 점수. 개발에 쓴 합성 장면 13개의 평균이라 새 장면에서는 덜 오를 수 있음",
+            "en": "3D reconstruction score before and after correcting the focal length; mean of 13 synthetic scenes also used during development, so new ones may gain less"
           }
         }
       ],
@@ -659,8 +659,8 @@ window.SITE = {
               }
             ],
             "caption": {
-              "ko": "1cm 기준 F1의 차이와 95% 신뢰구간. 모든 구간이 0을 포함. 첫 줄: 거울 유리를 뺀 장면 전체의 점수. 아래 두 줄: 두 번째 카메라를 거울 평면에 맞춰 고정했을 때, 거울로만 보이는 공간의 점수",
-              "en": "Difference in F1 at 1 cm with 95% intervals. Every interval includes zero. The first row scores the whole scene without the mirror glass. The lower two use a variant that fixes the second camera to the mirror plane, and score the space seen only through the mirror."
+              "ko": "1cm 기준 F1의 차이(%p)와 95% 신뢰구간. 모든 구간이 0을 포함. 첫 줄: 거울 유리를 뺀 장면 전체의 점수. 아래 두 줄: 두 번째 카메라를 거울 평면에 맞춰 고정했을 때, 거울로만 보이는 공간의 점수",
+              "en": "Difference in F1 at 1 cm, in percentage points, with 95% intervals. Every interval includes zero. The first row scores the whole scene without the mirror glass. The lower two use a variant that fixes the second camera to the mirror plane, and score the space seen only through the mirror."
             }
           }
         },
@@ -686,17 +686,128 @@ window.SITE = {
         },
         {
           "title": {
+            "ko": "초점 거리 보정으로 점수 상승",
+            "en": "Correcting the focal length raised the score"
+          },
+          "body": [
+            {
+              "ko": "초점 거리는 사진에 담기는 범위를 정하는 카메라 값. 위 실험에는 모두 정답을 넣었지만, 사진만으로는 보통 알 수 없어 기존 방법은 AI의 추정값 사용",
+              "en": "The focal length sets how wide a view the camera takes in. All the experiments above were given the true value, but with only a photo it usually isn't known, so the original method uses an AI model's estimate."
+            },
+            {
+              "ko": "이 값이 틀리면 방의 폭과 깊이의 비율이 달라져, 전체 크기를 맞춰도 정답과 어긋남. 한 장면에서는 AI가 16% 짧게 추정",
+              "en": "With a wrong focal length the room comes out too wide or too narrow for its depth, and resizing the whole room can't fix that. In one scene the estimate was 16% too short."
+            },
+            {
+              "ko": "12월에는 방의 곧은 선으로 초점 거리를 계산해 기존 방법의 결과에서 그 값만 교체. 재학습 없이 합성 장면 13개의 평균 점수가 3.1%에서 6.3%로 상승(11장면 상승, 2장면 하락)",
+              "en": "In December, the focal length in the original output was replaced with one computed from the straight lines in the room. With no retraining, the mean score over 13 synthetic scenes rose from 3.1% to 6.3%; 11 scenes improved and 2 got worse."
+            },
+            {
+              "ko": "1cm 기준에서는 거울에 비친 점으로 깊이 배율까지 보정해도 6.1%로 비슷. 거울 방향과 두 번째 카메라까지 모두 보정해 다시 계산하면 2.3%로 기존(3.1%)보다 낮음",
+              "en": "At 1 cm, also correcting the depth scale with points seen in the mirror gave about the same (6.1%). Recomputing with every correction, mirror direction and second camera included, gave 2.3%, below the original's 3.1%."
+            },
+            {
+              "ko": "각 방법이 구한 거울까지의 거리를 1로 놓고 그 1%(2.8–7.9cm)까지 맞은 것으로 보면 모두 기존(25.7%)보다 높음. 초점 거리만 31.8%(차이의 신뢰구간이 0을 포함), 깊이 배율까지 40.9%, 전부 44.3%",
+              "en": "A looser measure takes each method's own distance to the mirror as the unit and accepts points within 1% of it (2.8–7.9 cm). There every version beat the original's 25.7%: 31.8% for the focal length alone (the interval of that gain includes zero), 40.9% with the depth scale, 44.3% with every correction."
+            }
+          ],
+          "figure": {
+            "type": "interval",
+            "unit": "%p",
+            "min": -4,
+            "max": 6,
+            "ticks": [
+              -4,
+              -2,
+              0,
+              2,
+              4,
+              6
+            ],
+            "rows": [
+              {
+                "label": {
+                  "ko": "초점 거리 보정",
+                  "en": "Focal length"
+                },
+                "value": 3.2,
+                "lo": 1.13,
+                "hi": 5.63
+              },
+              {
+                "label": {
+                  "ko": "초점 거리 + 깊이 배율",
+                  "en": "Focal length + depth scale"
+                },
+                "value": 2.99,
+                "lo": 0.82,
+                "hi": 5.51
+              },
+              {
+                "label": {
+                  "ko": "모든 보정",
+                  "en": "All corrections"
+                },
+                "value": -0.83,
+                "lo": -3.43,
+                "hi": 2.39
+              }
+            ],
+            "caption": {
+              "ko": "기존 방법과의 차이(%p). 합성 장면 16개 중 앞 단계를 통과한 13개, 1cm 기준 F1의 평균과 95% 신뢰구간. 크기는 장면마다 정답에 맞춘 배율 하나로 통일. 위 그림(중앙값)과는 장면 수와 평가 방식도 달라 숫자끼리 비교 불가. 단위나 좌표가 불확실한 3장면을 더 빼도 차이의 부호는 같음",
+              "en": "Difference from the original method in mean F1 at 1 cm, in percentage points, with 95% intervals. Covers 13 of the 16 synthetic scenes; 3 failed an earlier step. Every method uses the same scale per scene, set from the truth. The chart above shows medians, and its scenes and scoring differ too, so the numbers can't be compared. Leaving out 3 more scenes with uncertain units or coordinates doesn't change the sign of any difference."
+            }
+          }
+        },
+        {
+          "title": {
+            "ko": "실제 사진에서는 다른 보정으로 작은 향상, 약한 근거",
+            "en": "On real photos, another fix: small gain, weak evidence"
+          },
+          "body": [
+            {
+              "ko": "고친 값은 초점 거리가 아니라 거울까지의 거리. 거울 바로 바깥의 벽이나 틀로 다시 계산. 방의 모양은 그대로, 이 거리에 대한 상대적인 크기만 변경",
+              "en": "Here the corrected value was not the focal length but the distance to the mirror, recomputed from the wall or frame just outside it. This changes only the size of the room relative to that distance, not its shape."
+            },
+            {
+              "ko": "공개 데이터 NYUv2의 거울 사진 37장(33곳) 중 두 번째 카메라가 거울 방향과 10° 넘게 어긋나고 거울 둘레가 평평한 8장에만 적용. 이 조건은 다른 12곳의 사진으로 미리 결정",
+              "en": "Of 37 mirror photos from 33 places in the public NYUv2 dataset, only 8 were corrected: those where the second camera disagreed with the mirror's direction by more than 10° and the mirror's surroundings were flat. These conditions were fixed beforehand on photos of 12 other places."
+            },
+            {
+              "ko": "위의 1% 기준으로 33곳 평균이 10.5%에서 11.9%로 상승(차이의 95% 신뢰구간 +0.3 ~ +2.8%p). 거울 속 공간은 정답이 없어 직접 보이는 표면만 채점",
+              "en": "On the 1% measure above, the mean score over the 33 places rose from 10.5% to 11.9% (95% interval of the gain: 0.3 to 2.8 points). Only surfaces seen directly were scored, because the space in the mirror has no ground truth."
+            },
+            {
+              "ko": "조건 없이 적용하면 평균은 12.3%지만 차이의 신뢰구간이 0을 포함하고, 한 곳에서는 46%p 하락. 조건의 역할은 큰 손실 방지",
+              "en": "Without the conditions the mean was 12.3%, but the interval of that gain includes zero and one place's score fell by 46 points. The benefit of the conditions was avoiding large losses."
+            },
+            {
+              "ko": "무작위로 8장을 골라 적용해도 다섯 번에 한 번 이상(22.6%)은 같거나 더 좋은 결과",
+              "en": "Correcting 8 photos picked at random did as well or better in more than one draw in five (22.6%)."
+            }
+          ]
+        },
+        {
+          "title": {
             "ko": "한계",
             "en": "Limits"
           },
           "body": [
             {
-              "ko": "합성 장면 16개에서만 확인. 카메라 초점 거리도 정답값 사용. 실제 사진에서는 결론이 달라질 수 있음",
-              "en": "I tested only 16 synthetic scenes, using the true focal length. The conclusion may differ on real photos."
+              "ko": "위의 거울 방향 실험은 합성 장면 16개와 정답 초점 거리만 사용. 새 방법은 초점 거리가 틀리면 방향도 틀리고, 실제 사진에서는 미확인",
+              "en": "The mirror-direction experiments above used only 16 synthetic scenes and the true focal length. A wrong focal length makes my method's direction wrong too, and the method is untested on real photos."
             },
             {
               "ko": "새 방법의 설정도 같은 16장면을 보며 선택. 정확도가 실제보다 좋게 나왔을 수 있음",
               "en": "I also chose the new method's settings while looking at the same 16 scenes, so its accuracy may look better than it really is."
+            },
+            {
+              "ko": "12월의 합성 장면 결과도 개발하며 여러 번 본 장면으로 잰 탐색적 결과. 새 장면에서도 점수가 오를지는 미확인",
+              "en": "The December results on synthetic scenes are exploratory too: the same scenes were used during development. Whether the score also rises on new scenes is untested."
+            },
+            {
+              "ko": "실제 사진의 정답 거울 위치는 거울 둘레의 깊이 센서 값에서 출발해 만든 것. 마찬가지로 둘레에서 거리를 구하는 위 보정에 유리했을 수 있음",
+              "en": "On the real photos, the mirror position used as the truth was itself built from depth sensor values around the mirror's edge, which may favor a distance computed from that same edge."
             },
             {
               "ko": "평가 방식을 직접 만들어 논문 수치와 바로 비교 불가",
@@ -708,7 +819,7 @@ window.SITE = {
       "role": [
         {
           "ko": "컴퓨터비전 수업 팀 프로젝트. 새 방법의 구현, 실험, 분석 담당",
-          "en": "A team project in a computer vision course. I implemented the new method and did the experiments and the analysis."
+          "en": "A team project in a computer vision course. I implemented the new method and did its experiments and analysis."
         },
         {
           "ko": "스스로 채점하는 초기 평가 방식을 교체. 가설과 판정 기준을 고정한 다음 본 실험 실행",
@@ -1296,6 +1407,17 @@ window.SITE = {
   ],
   "timeline": [
     {
+      "when": "2026.12",
+      "what": {
+        "ko": "거울 3D 복원 연구 마무리",
+        "en": "Finished the mirror 3D reconstruction study"
+      },
+      "desc": {
+        "ko": "컴퓨터비전 수업 팀 프로젝트. 10월에 사전 등록 실험, 12월에 초점 거리와 거울까지의 거리 보정",
+        "en": "A team project for a computer vision course: pre-registered experiments in October, corrections to the focal length and the distance to the mirror in December"
+      }
+    },
+    {
       "when": "2026.11",
       "what": {
         "ko": "LENS 최종 평가와 장비 시험",
@@ -1315,17 +1437,6 @@ window.SITE = {
       "desc": {
         "ko": "slack-agent-orchestration과 site-editor, MIT 라이선스",
         "en": "slack-agent-orchestration and site-editor, MIT license"
-      }
-    },
-    {
-      "when": "2026.10",
-      "what": {
-        "ko": "거울 3D 복원 연구",
-        "en": "Mirror 3D reconstruction study"
-      },
-      "desc": {
-        "ko": "컴퓨터비전 수업 팀 프로젝트, 사전 등록 실험 세 번",
-        "en": "A team project for a computer vision course, with three pre-registered experiments"
       }
     }
   ]

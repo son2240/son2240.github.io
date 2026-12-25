@@ -44,12 +44,13 @@ for (const slug of slugs) {
   if (!existsSync(page)) { problems.push(`projects/${slug}/index.html is missing`); continue; }
   const html = readFileSync(page, "utf8"), project = site.projects.find((p) => p.slug === slug);
   const read = (re) => ((html.match(re) || [])[1] || "").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const data = JSON.parse((html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s) || [])[1] || "{}");
   const address = `https://son2240.github.io/projects/${slug}/`, title = `${korean(project.title)} | son2240`, summary = korean(project.summary);
   for (const [what, found, wanted] of [
     ["<title>", read(/<title>(.*?)<\/title>/), title], ["og:title", read(/property="og:title" content="(.*?)"/), title],
     ["description", read(/name="description" content="(.*?)"/), summary], ["og:description", read(/property="og:description" content="(.*?)"/), summary],
     ["canonical", read(/rel="canonical" href="(.*?)"/), address], ["og:url", read(/property="og:url" content="(.*?)"/), address],
-    ["JSON-LD url", read(/<script type="application\/ld\+json">.*?"url": "(.*?)"/s), address]
+    ["JSON-LD url", data.url, address], ["JSON-LD description", data.description, project.summary.en || project.summary]
   ]) if (found !== wanted) problems.push(`projects/${slug}/index.html: ${what} should be "${wanted}"`);
   if (!html.includes(`data-project="${slug}"`)) problems.push(`projects/${slug}/index.html shows another project`);
   if (!sitemap.includes(`/projects/${slug}/`)) problems.push(`sitemap.xml: /projects/${slug}/ is missing`);

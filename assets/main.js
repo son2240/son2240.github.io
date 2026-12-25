@@ -35,9 +35,12 @@
     if (v == null) return "";
     if (typeof v === "object") v = v[lang] || v.ko || v.en || "";
     v = String(v);
-    // Keep a Korean particle on the line of the sign it follows ("30.6%" + "가") with a word joiner. Paths stay as they
-    // are, and so does everything in the editor, which saves the text it finds on the page.
-    return EDITOR || /^\S*\/\S*$/.test(v) ? v : v.replace(/([%)\]\u00b0])(?=[\uac00-\ud7a3])/g, "$1\u2060");
+    // Keep on one line: a Korean particle and the sign it follows ("30.6%" + "가"), a range ("2.8–7.9", "+0.3 ~ +2.8"),
+    // "p = 0.67" and a number with its English unit ("1 cm"). Paths stay as they are, and so does everything in the
+    // editor, which saves the text it finds on the page.
+    return EDITOR || /^\S*\/\S*$/.test(v) ? v : v.replace(/([%)\]\u00b0])(?=[\uac00-\ud7a3])/g, "$1\u2060")
+      .replace(/(\d)\u2013(?=\d)/g, "$1\u2060\u2013\u2060").replace(/ ([=~]) (?=[+\u2212]?\d)/g, "\u00a0$1\u00a0")
+      .replace(/(\d) (?=(?:cm|points)\b)/g, "$1\u00a0");
   }
   function $(id) { return document.getElementById(id); }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
@@ -179,15 +182,17 @@
       el("span", null, [el("i", { class: "base" }), bind(el("span"), f.b, P + "b")])]);
     return el("div", null, [legend, table("", [th("name", ui("scene")), td("plot-cell", [axis(f.ticks, pos, function (v) { return v + f.unit; })]), th("num", t(f.a)), th("num", t(f.b))], rows)]);
   }
-  function signed(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v); } // a true minus sign
+  function signed(v, d) { return (v > 0 ? "+" : v < 0 ? "−" : "") + (d ? Math.abs(v).toFixed(d) : Math.abs(v)); } // a true minus sign
+  function decimals(list) { return list.reduce(function (n, v) { return Math.max(n, (String(v).split(".")[1] || "").length); }, 0); }
   function interval(f, P) { // a difference with its confidence interval, against zero
     function pos(v) { return (v - f.min) / (f.max - f.min) * 100; }
+    var d = decimals([].concat.apply([], (f.rows || []).map(function (r) { return [r.value, r.lo, r.hi]; }))); // "3.20" next to "2.99"
     var rows = many(f.rows, function (r, i) {
       return tr([
         th("name", r.label, P + "rows." + i + ".label", "row"),
         td("plot-cell", [marks(f.ticks.map(function (v) { return mark("g" + (v === 0 ? " zero" : ""), pos(v)); })
           .concat([mark("bar ci", pos(r.lo), pos(r.hi) - pos(r.lo)), mark("dot", pos(r.value))]))]),
-        td("num", [el("b", { text: signed(r.value) }), " [" + signed(r.lo) + ", " + signed(r.hi) + "]"])
+        td("num", [el("b", { text: signed(r.value, d) }), " [" + signed(r.lo, d) + ", " + signed(r.hi, d) + "]"])
       ]);
     });
     return table(" is-tall", [th("name", ui("compare")), td("plot-cell", [axis(f.ticks, pos, signed)]), th("num", ui("diff"))], rows);
